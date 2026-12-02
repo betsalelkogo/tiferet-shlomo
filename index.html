@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>תרומה לישיבת תפארת שלמה</title>
+    <title>בונים בית מקדש מעט · ישיבת תפארת שלמה</title>
     <meta
       name="description"
-      content="דף תרומות של ישיבת תפארת שלמה ברמלה. מלאו פרטים והישיבה תחזור אליכם. אפשר גם להעביר ישירות לחשבון הישיבה."
+      content="שותפות בהקמת בית המדרש החדש של ישיבת תפארת שלמה ברמלה. פירוט תקציב להשלמת האבזור, וטופס תרומה לישיבה."
     />
     <meta name="theme-color" content="#1c3330" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
@@ -26,6 +26,7 @@
         <img class="logo" src="assets/logo.jpg" alt="ישיבת תפארת שלמה" data-i18n-alt="brand.name" />
       </a>
       <nav class="nav" aria-label="ניווט">
+        <a href="#budget" data-i18n="nav.budget">התקציב</a>
         <a href="#donate" data-i18n="nav.donate">לתרומה</a>
         <a href="#about" data-i18n="nav.about">על הישיבה</a>
         <a
@@ -45,15 +46,14 @@
     <main>
       <section class="hero">
         <div class="hero-inner">
-          <p class="kicker" data-i18n="hero.kicker">ישיבה תורנית ברמלה · נוסדה תשע"ט</p>
-          <h1 data-i18n="hero.title">שותפים בבניין התורה בלב העיר</h1>
+          <p class="kicker" data-i18n="hero.kicker">בית המדרש החדש · פירוט תקציב להשלמת האבזור</p>
+          <h1 data-i18n="hero.title">בונים בית מקדש מעט</h1>
           <p class="lede" data-i18n="hero.lede">
-            ישיבת תפארת שלמה מגדלת תלמידים ללימוד תורה באהבה ובמסירות, ובונה מרכז של תורה ברמלה.
-            תרומה כאן מגיעה ישירות לישיבה.
+            אנו מזמינים אתכם להיות שותפים בהקמת בית מדרש ראוי ומכובד, אשר ישמש את תלמידי הישיבה ללימוד תורה, לתפילה ולצמיחה רוחנית.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#donate" data-i18n="hero.cta">למילוי פרטי תרומה</a>
-            <a class="btn btn-ghost" href="#about" data-i18n="hero.secondary">לקרוא על הישיבה</a>
+            <a class="btn btn-gold" href="#donate" data-i18n="hero.cta">לתרומה לבית המדרש</a>
+            <a class="btn btn-ghost" href="#budget" data-i18n="hero.secondary">לפירוט התקציב</a>
           </div>
         </div>
       </section>
@@ -61,18 +61,155 @@
       <section class="facts" aria-label="facts">
         <ul>
           <li>
-            <span data-i18n="facts.founded.label">נוסדה</span>
-            <strong data-i18n="facts.founded.value">תשע"ט</strong>
+            <span data-i18n="facts.equip.label">ציוד, ריהוט ותשתיות</span>
+            <strong>₪478,400</strong>
           </li>
           <li>
-            <span data-i18n="facts.place.label">מקום</span>
-            <strong data-i18n="facts.place.value">רמלה</strong>
+            <span data-i18n="facts.books.label">ספרי קודש</span>
+            <strong>₪42,500</strong>
           </li>
           <li>
-            <span data-i18n="facts.namesake.label">על שם</span>
-            <strong data-i18n="facts.namesake.value">הרב שלמה מן ההר זצ"ל</strong>
+            <span data-i18n="facts.total.label">סך התקציב המבוקש</span>
+            <strong>₪520,900</strong>
           </li>
         </ul>
+      </section>
+
+      <section class="budget" id="budget">
+        <div class="budget-inner">
+          <h2 data-i18n="budget.title">פירוט התקציב</h2>
+          <p data-i18n="budget.intro">
+            הסכומים שלפניכם הם יעדי התרומה להשלמת האבזור של בית המדרש החדש.
+          </p>
+
+          <h3 data-i18n="budget.equip">ציוד, ריהוט ותשתיות</h3>
+          <div class="table-wrap">
+            <table class="wide">
+              <thead>
+                <tr>
+                  <th data-i18n="budget.item">פרט</th>
+                  <th data-i18n="budget.qty">כמות</th>
+                  <th data-i18n="budget.unit">מחיר ליחידה (₪)</th>
+                  <th data-i18n="budget.sum">סה״כ (₪)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="item.ark">ארון קודש</td>
+                  <td>1</td>
+                  <td>150,000</td>
+                  <td>150,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.bimah">בימה</td>
+                  <td>1</td>
+                  <td>30,000</td>
+                  <td>30,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.ac">מיזוג אוויר</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>80,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.electric">חשמל ותאורה</td>
+                  <td>—</td>
+                  <td>—</td>
+                  <td>45,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.ceiling">תקרה אקוסטית</td>
+                  <td data-i18n="qty.ceiling">280 מ״ר</td>
+                  <td>250</td>
+                  <td>70,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.cases">ארונות ספרייה</td>
+                  <td>2</td>
+                  <td>7,000</td>
+                  <td>14,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.chairs">כיסאות</td>
+                  <td>120</td>
+                  <td>120</td>
+                  <td>14,400</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.tables">שולחנות</td>
+                  <td>30</td>
+                  <td>2,000</td>
+                  <td>60,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.wall">קיר כניסה</td>
+                  <td>1</td>
+                  <td>15,000</td>
+                  <td>15,000</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" data-i18n="budget.equipTotal">סה״כ ציוד, ריהוט ותשתיות</td>
+                  <td>478,400</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <h3 data-i18n="budget.books">ספרי קודש</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="budget.item">פרט</th>
+                  <th data-i18n="budget.sum">סה״כ (₪)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="item.halakha">ספרי הלכה</td>
+                  <td>5,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.rishonim">ראשונים ואחרונים על הש״ס</td>
+                  <td>9,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.chumash">חומשים</td>
+                  <td>6,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.siddur">סידורים</td>
+                  <td>6,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.shas">ש״ס בבלי</td>
+                  <td>12,000</td>
+                </tr>
+                <tr>
+                  <td data-i18n="item.emunah">ספרי אמונה</td>
+                  <td>4,500</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td data-i18n="budget.booksTotal">סה״כ ספרי קודש</td>
+                  <td>42,500</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="grand">
+            <span data-i18n="budget.grandLabel">סך התקציב המבוקש</span>
+            <strong>₪520,900</strong>
+          </div>
+          <p class="budget-note" data-i18n="budget.note">
+            הסכומים הם יעדי תקציב לתרומה ואינם הצעות מחיר מחייבות.
+          </p>
+        </div>
       </section>
 
       <section class="donate" id="donate">
@@ -107,11 +244,11 @@
               <fieldset class="amount-set">
                 <legend data-i18n="form.amount">סכום התרומה בשקלים</legend>
                 <div class="amounts" id="amounts">
-                  <button type="button" data-amount="100">₪100</button>
-                  <button type="button" data-amount="180">₪180</button>
-                  <button type="button" data-amount="360">₪360</button>
-                  <button type="button" data-amount="500">₪500</button>
-                  <button type="button" data-amount="1000">₪1,000</button>
+                  <button type="button" data-amount="120" data-purpose="chairs"><strong>₪120</strong><small data-i18n="gift.chair">כיסא</small></button>
+                  <button type="button" data-amount="250" data-purpose="ceiling"><strong>₪250</strong><small data-i18n="gift.ceiling">מ״ר תקרה</small></button>
+                  <button type="button" data-amount="2000" data-purpose="tables"><strong>₪2,000</strong><small data-i18n="gift.table">שולחן</small></button>
+                  <button type="button" data-amount="5000" data-purpose="halakha"><strong>₪5,000</strong><small data-i18n="item.halakha">ספרי הלכה</small></button>
+                  <button type="button" data-amount="7000" data-purpose="cases"><strong>₪7,000</strong><small data-i18n="gift.case">ארון ספרייה</small></button>
                   <button type="button" data-amount="custom" data-i18n="form.custom">סכום אחר</button>
                 </div>
                 <label class="field custom-amount" id="custom-amount-wrap" hidden>
@@ -135,6 +272,27 @@
               </fieldset>
 
               <div class="fields">
+                <label class="field field-wide">
+                  <span data-i18n="form.purpose">ייעוד התרומה</span>
+                  <select id="purpose" name="purpose">
+                    <option value="campaign" data-i18n="purpose.campaign">השלמת אבזור בית המדרש</option>
+                    <option value="ark" data-i18n="item.ark">ארון קודש</option>
+                    <option value="bimah" data-i18n="item.bimah">בימה</option>
+                    <option value="ac" data-i18n="item.ac">מיזוג אוויר</option>
+                    <option value="electric" data-i18n="item.electric">חשמל ותאורה</option>
+                    <option value="ceiling" data-i18n="item.ceiling">תקרה אקוסטית</option>
+                    <option value="cases" data-i18n="item.cases">ארונות ספרייה</option>
+                    <option value="chairs" data-i18n="item.chairs">כיסאות</option>
+                    <option value="tables" data-i18n="item.tables">שולחנות</option>
+                    <option value="wall" data-i18n="item.wall">קיר כניסה</option>
+                    <option value="halakha" data-i18n="item.halakha">ספרי הלכה</option>
+                    <option value="rishonim" data-i18n="item.rishonim">ראשונים ואחרונים על הש״ס</option>
+                    <option value="chumash" data-i18n="item.chumash">חומשים</option>
+                    <option value="siddur" data-i18n="item.siddur">סידורים</option>
+                    <option value="shas" data-i18n="item.shas">ש״ס בבלי</option>
+                    <option value="emunah" data-i18n="item.emunah">ספרי אמונה</option>
+                  </select>
+                </label>
                 <label class="field">
                   <span data-i18n="form.dedication">הקדשה</span>
                   <select id="dedication" name="dedication">
@@ -198,7 +356,7 @@
             <div class="card bank-card">
               <h2 data-i18n="bank.title">העברה בנקאית</h2>
               <p data-i18n="bank.lead">
-                אלה פרטי החשבון שמפרסמת הישיבה. במטרת ההעברה כתבו: תרומה עבור ישיבת תפארת שלמה.
+                אלה פרטי החשבון שמפרסמת הישיבה. במטרת ההעברה כתבו: תרומה לבית המדרש, ישיבת תפארת שלמה.
               </p>
               <dl class="bank-list">
                 <div>

@@ -167,7 +167,42 @@ h1, h2, h3 {
   box-shadow: var(--shadow);
 }
 .facts span { display: block; color: var(--muted); font-size: 0.85rem; }
-.facts strong { font-family: var(--serif); font-size: 1.35rem; }
+.facts strong { font-family: var(--serif); font-size: 1.7rem; }
+.facts li:last-child { background: #1e3a6e; color: #f6f1e6; border-color: #1e3a6e; }
+.facts li:last-child span { color: rgba(246, 241, 230, 0.8); }
+
+#budget, #donate, #about { scroll-margin-top: 116px; }
+.budget { padding: 48px 7vw 10px; }
+.budget-inner { max-width: 1100px; margin: 0 auto; }
+.budget h2 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 8px; }
+.budget h3 { margin: 28px 0 12px; font-size: 1.55rem; color: #1e3a6e; }
+.budget-inner > p { margin-top: 0; max-width: 46rem; }
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(30, 58, 110, 0.16);
+  border-radius: 16px;
+  background: white;
+}
+table { width: 100%; border-collapse: collapse; }
+.table-wrap table.wide { min-width: 640px; }
+th, td { padding: 11px 14px; text-align: start; }
+thead th { background: #1e3a6e; color: #f6f1e6; font-weight: 600; }
+tbody tr:nth-child(even) { background: #f3f6fb; }
+td:not(:first-child), th:not(:first-child) { text-align: end; white-space: nowrap; }
+tfoot td { background: #e7eef8; color: #1e3a6e; font-weight: 700; }
+.grand {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: #1e3a6e;
+  color: #f6f1e6;
+}
+.grand strong { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.budget-note { color: var(--muted); font-size: 0.92rem; margin: 10px 2px 0; }
 
 .donate { padding: 54px 7vw 20px; }
 .donate-grid {
@@ -217,12 +252,19 @@ input.is-invalid, select.is-invalid, textarea.is-invalid { border-color: var(--w
 fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 .amounts, .choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .amounts button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   border: 1px solid #ddd4c4;
   background: #fff;
-  border-radius: 999px;
-  padding: 8px 14px;
+  border-radius: 14px;
+  padding: 8px 12px;
   cursor: pointer;
+  line-height: 1.2;
 }
+.amounts button small { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+.amounts button.is-selected small { color: inherit; }
 .amounts button.is-selected {
   background: var(--olive);
   color: #f6f1e6;
