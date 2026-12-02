@@ -205,6 +205,10 @@ function applyLanguage(next) {
     const key = node.getAttribute("data-i18n");
     if (pack[key]) node.textContent = pack[key];
   });
+  document.querySelectorAll("[data-i18n-alt]").forEach((node) => {
+    const key = node.getAttribute("data-i18n-alt");
+    if (pack[key]) node.alt = pack[key];
+  });
   document.querySelectorAll(".lang button").forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
   });

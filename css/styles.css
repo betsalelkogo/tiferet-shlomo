@@ -67,25 +67,15 @@ h1, h2, h3 {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
   margin-inline-end: auto;
 }
-.mark {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--gold-deep);
-  border-radius: 10px;
-  color: var(--olive);
-  font-family: var(--serif);
-  font-size: 1.15rem;
-  background: #fffdf8;
+.logo {
+  display: block;
+  height: 84px;
+  width: auto;
+  border-radius: 12px;
 }
-.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
-.brand-text strong { font-size: 1rem; }
-.brand-text small { color: var(--muted); font-size: 0.82rem; }
 .nav { display: flex; gap: 18px; }
 .nav a { text-decoration: none; font-weight: 500; }
 .nav a:hover { color: var(--wine); }
@@ -340,9 +330,7 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
   .donate-grid, .about-inner, .site-footer, .facts ul, .fields { grid-template-columns: 1fr; }
   .hero-inner { padding-top: 48px; }
   .site-header { padding-inline: 16px; gap: 12px; }
-  .brand { min-width: 0; }
-  .brand-text { min-width: 0; }
-  .brand-text strong { white-space: normal; line-height: 1.2; }
+  .logo { height: 68px; }
   .donate, .facts, .about { padding-inline: 16px; }
   .hero h1 { max-width: 100%; }
 }
