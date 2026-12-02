@@ -28,7 +28,7 @@ const STRINGS = {
     "cap.room": "החדר המיועד לבית המדרש",
     "cap.render": "המחשה נוספת של האולם",
     "cap.bimah": "הבימה",
-    "cap.table": "שולחן ישיבה",
+    "cap.table": "שולחן לימוד",
     "cap.shtender": "עמוד תפילה",
     "cap.shelves": "ארונות הספרים",
     "cap.aron": "הדמיית ארון קודש",
