@@ -55,7 +55,7 @@ const STRINGS = {
     "purpose.campaign": "השלמת אבזור בית המדרש",
     "form.purpose": "ייעוד התרומה",
     "form.title": "פרטי התרומה",
-    "form.lede": "מלאו את הפרטים. בלחיצה ייפתח מייל מוכן אל הישיבה, ונשאר ללחוץ על שליחה.",
+    "form.lede": "מלאו את הפרטים. הפנייה נשלחת ישירות למייל הישיבה.",
     "form.name": "שם מלא",
     "form.phone": "טלפון",
     "form.email": "אימייל",
@@ -103,9 +103,9 @@ const STRINGS = {
     "footer.mail": "למשלוח דואר: רחוב חיים ויצמן 2, רמלה",
     "footer.rosh": "ראש הישיבה, הרב יאיר: 052-7985789",
     "footer.admin": "מנהל אדמיניסטרטיבי, איתם: 050-4260141",
-    "success.title": "המייל מוכן לשליחה",
+    "success.title": "הפרטים נשלחו",
     "success.body":
-      "נפתח מייל אל Minhalan.tsh@gmail.com עם כל הפרטים. לחצו על שליחה בחלון המייל כדי שהפנייה תגיע לישיבה. אם החלון לא נפתח, אפשר להעתיק את הפנייה.",
+      "תודה. הפנייה נשלחה אל מייל הישיבה. אם התרומה עוד לא הועברה, פרטי החשבון מופיעים כאן לצד הטופס.",
     "success.copy": "העתקת הפנייה",
     "success.copied": "הפנייה הועתקה",
     "success.again": "שליחת פנייה נוספת",
@@ -116,7 +116,8 @@ const STRINGS = {
     "err.id": "מספר תעודת הזהות לא תקין.",
     "err.address": "לקבלה צריך גם כתובת.",
     "err.send": "לא הצלחנו לשלוח כרגע. נסו שוב בעוד רגע, או התקשרו לישיבה.",
-    "err.noconfig": "שליחת הטופס עדיין לא חוברה למייל. אפשר בינתיים להעביר לפי פרטי החשבון.",
+    "err.noconfig": "שליחת הטופס עדיין לא הופעלה. אפשר בינתיים להעביר לפי פרטי החשבון.",
+    "err.nokey": "שליחת המייל עדיין לא הופעלה. צריך להדביק את המפתח החינמי שהגיע למייל הישיבה.",
     bankText:
       "עמותת בני חורין\nבנק פאגי (52)\nסניף 172\nחשבון 035101\nמטרה: תרומה לבית המדרש, ישיבת תפארת שלמה",
     statusPledge: "טרם הועבר",
@@ -178,7 +179,7 @@ const STRINGS = {
     "purpose.campaign": "Furnishing the beit midrash",
     "form.purpose": "Direct this gift toward",
     "form.title": "Donation details",
-    "form.lede": "Fill in the form. A ready email to the yeshiva will open, and you only need to press send.",
+    "form.lede": "Fill in the form. Your note is sent directly to the yeshiva's email.",
     "form.name": "Full name",
     "form.phone": "Phone",
     "form.email": "Email",
@@ -227,9 +228,9 @@ const STRINGS = {
     "footer.mail": "Mail: 2 Haim Weizmann Street, Ramla",
     "footer.rosh": "Rosh yeshiva, Rabbi Yair: 052-7985789",
     "footer.admin": "Administrator, Eitam: 050-4260141",
-    "success.title": "The email is ready",
+    "success.title": "Details sent",
     "success.body":
-      "An email to Minhalan.tsh@gmail.com opened with your details. Press send in that window so it reaches the yeshiva. If no window opened, copy the note instead.",
+      "Thank you. Your note was sent to the yeshiva. If you have not transferred yet, the account details are beside the form.",
     "success.copy": "Copy the note",
     "success.copied": "Note copied",
     "success.again": "Send another note",
@@ -240,7 +241,8 @@ const STRINGS = {
     "err.id": "That Israeli ID number does not look valid.",
     "err.address": "A receipt also needs an address.",
     "err.send": "We could not send this just now. Please try again in a moment, or call the yeshiva.",
-    "err.noconfig": "The form is not connected to an email address yet. You can still transfer with the account details.",
+    "err.noconfig": "Sending is not switched on yet. You can still transfer with the account details.",
+    "err.nokey": "Email sending is not switched on yet. The free access key still needs to be added.",
     bankText:
       "Amutat Bnei Horin\nBank Pagi (52)\nBranch 172\nAccount 035101\nReference: Donation for the beit midrash, Yeshivat Tiferet Shlomo",
     statusPledge: "Not yet transferred",
@@ -405,16 +407,40 @@ function buildMessage(status) {
   ].join("\n");
 }
 
-function openDonationEmail(message) {
-  const email = (window.DONATION_CONFIG && window.DONATION_CONFIG.recipientEmail || "").trim();
-  if (!email) {
-    const error = new Error("missing-email");
-    error.code = "noconfig";
+async function sendDonation(message, replyTo, donorName) {
+  const config = window.DONATION_CONFIG || {};
+  const email = (config.recipientEmail || "").trim();
+  const accessKey = (config.accessKey || "").trim();
+  if (!email || !accessKey) {
+    const error = new Error("missing-key");
+    error.code = "nokey";
     throw error;
   }
   const subject = "תרומה לבית המדרש החדש — ישיבת תפארת שלמה";
   lastMessage = `אל: ${email}\nנושא: ${subject}\n\n${message}`;
-  window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+  const response = await fetch("https://api.web3forms.com/submit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      access_key: accessKey,
+      subject,
+      from_name: "ישיבת תפארת שלמה",
+      name: donorName,
+      email: replyTo,
+      replyto: replyTo,
+      message,
+      botcheck: "",
+    }),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || (data.success !== true && data.success !== "true")) {
+    const error = new Error(data.message || "send-failed");
+    error.code = "send";
+    throw error;
+  }
 }
 
 form.addEventListener("submit", async (event) => {
@@ -427,12 +453,18 @@ form.addEventListener("submit", async (event) => {
   }
   showError("");
   const status = form.status.value === "paid" ? t("statusPaid") : t("statusPledge");
+  const submit = form.querySelector('[type="submit"]');
+  const submitLabel = submit.querySelector("span");
+  submit.disabled = true;
+  submitLabel.textContent = t("form.sending");
   try {
-    openDonationEmail(buildMessage(status));
+    await sendDonation(buildMessage(status), form.email.value.trim(), form.fullName.value.trim());
     form.hidden = true;
     success.hidden = false;
   } catch (error) {
-    showError(error.code === "noconfig" ? t("err.noconfig") : t("err.send"));
+    showError(error.code === "nokey" || error.code === "noconfig" ? t("err.nokey") : t("err.send"));
+    submit.disabled = false;
+    submitLabel.textContent = t("form.submit");
   }
 });
 
