@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>תרומה לישיבת תפארת שלמה</title>
+    <meta
+      name="description"
+      content="דף תרומות של ישיבת תפארת שלמה ברמלה. מלאו פרטים והישיבה תחזור אליכם. אפשר גם להעביר ישירות לחשבון הישיבה."
+    />
+    <meta name="theme-color" content="#1c3330" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#donate" data-i18n="skip">דילוג לטופס התרומה</a>
+
+    <header class="site-header" id="top">
+      <a class="brand" href="#top">
+        <span class="mark" aria-hidden="true">תש</span>
+        <span class="brand-text">
+          <strong data-i18n="brand.name">ישיבת תפארת שלמה</strong>
+          <small data-i18n="brand.city">רמלה</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="ניווט">
+        <a href="#donate" data-i18n="nav.donate">לתרומה</a>
+        <a href="#about" data-i18n="nav.about">על הישיבה</a>
+        <a
+          href="https://www.tiferet-shlomo.org.il/"
+          data-i18n="nav.site"
+          target="_blank"
+          rel="noopener"
+          >לאתר הישיבה</a
+        >
+      </nav>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="he" aria-pressed="true">עברית</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-inner">
+          <p class="kicker" data-i18n="hero.kicker">ישיבה תורנית ברמלה · נוסדה תשע"ט</p>
+          <h1 data-i18n="hero.title">שותפים בבניין התורה בלב העיר</h1>
+          <p class="lede" data-i18n="hero.lede">
+            ישיבת תפארת שלמה מגדלת תלמידים ללימוד תורה באהבה ובמסירות, ובונה מרכז של תורה ברמלה.
+            תרומה כאן מגיעה ישירות לישיבה.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#donate" data-i18n="hero.cta">למילוי פרטי תרומה</a>
+            <a class="btn btn-ghost" href="#about" data-i18n="hero.secondary">לקרוא על הישיבה</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="facts" aria-label="facts">
+        <ul>
+          <li>
+            <span data-i18n="facts.founded.label">נוסדה</span>
+            <strong data-i18n="facts.founded.value">תשע"ט</strong>
+          </li>
+          <li>
+            <span data-i18n="facts.place.label">מקום</span>
+            <strong data-i18n="facts.place.value">רמלה</strong>
+          </li>
+          <li>
+            <span data-i18n="facts.namesake.label">על שם</span>
+            <strong data-i18n="facts.namesake.value">הרב שלמה מן ההר זצ"ל</strong>
+          </li>
+        </ul>
+      </section>
+
+      <section class="donate" id="donate">
+        <div class="donate-grid">
+          <div class="card form-card">
+            <h2 data-i18n="form.title">פרטי התרומה</h2>
+            <p class="card-lede" data-i18n="form.lede">
+              מלאו את הפרטים. הפנייה נשלחת במייל לישיבה, ומשם יחזרו אליכם לתיאום.
+            </p>
+
+            <form id="donation-form" novalidate>
+              <div class="honeypot" aria-hidden="true">
+                <label for="extra-field">Leave blank</label>
+                <input id="extra-field" name="_honey" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <div class="fields">
+                <label class="field">
+                  <span data-i18n="form.name">שם מלא</span>
+                  <input id="fullName" name="fullName" autocomplete="name" required />
+                </label>
+                <label class="field">
+                  <span data-i18n="form.phone">טלפון</span>
+                  <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
+                </label>
+                <label class="field field-wide">
+                  <span data-i18n="form.email">אימייל</span>
+                  <input id="email" name="email" type="email" autocomplete="email" required />
+                </label>
+              </div>
+
+              <fieldset class="amount-set">
+                <legend data-i18n="form.amount">סכום התרומה בשקלים</legend>
+                <div class="amounts" id="amounts">
+                  <button type="button" data-amount="100">₪100</button>
+                  <button type="button" data-amount="180">₪180</button>
+                  <button type="button" data-amount="360">₪360</button>
+                  <button type="button" data-amount="500">₪500</button>
+                  <button type="button" data-amount="1000">₪1,000</button>
+                  <button type="button" data-amount="custom" data-i18n="form.custom">סכום אחר</button>
+                </div>
+                <label class="field custom-amount" id="custom-amount-wrap" hidden>
+                  <span data-i18n="form.customLabel">הסכום שלי</span>
+                  <input id="customAmount" name="customAmount" type="number" min="1" step="1" inputmode="numeric" />
+                </label>
+              </fieldset>
+
+              <fieldset class="status-set">
+                <legend data-i18n="form.status">איפה הדברים עומדים</legend>
+                <div class="choices">
+                  <label>
+                    <input type="radio" name="status" value="pledge" checked />
+                    <span data-i18n="form.statusPledge">אני רוצה לתרום ועדיין לא העברתי</span>
+                  </label>
+                  <label>
+                    <input type="radio" name="status" value="paid" />
+                    <span data-i18n="form.statusPaid">כבר העברתי, ואשמח לאישור</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="fields">
+                <label class="field">
+                  <span data-i18n="form.dedication">הקדשה</span>
+                  <select id="dedication" name="dedication">
+                    <option value="general" data-i18n="ded.general">תרומה כללית</option>
+                    <option value="memory" data-i18n="ded.memory">לעילוי נשמת</option>
+                    <option value="refuah" data-i18n="ded.refuah">לרפואת</option>
+                    <option value="hatzlacha" data-i18n="ded.hatzlacha">להצלחת</option>
+                    <option value="simcha" data-i18n="ded.simcha">לרגל שמחה</option>
+                  </select>
+                </label>
+                <label class="field" id="dedication-name-wrap" hidden>
+                  <span data-i18n="form.dedicationName">שם להקדשה</span>
+                  <input id="dedicationName" name="dedicationName" />
+                </label>
+              </div>
+
+              <label class="check">
+                <input id="receipt" name="receipt" type="checkbox" />
+                <span data-i18n="form.receipt">אבקש קבלה לפי סעיף 46</span>
+              </label>
+
+              <div class="fields receipt-fields" id="receipt-fields" hidden>
+                <label class="field">
+                  <span data-i18n="form.id">תעודת זהות</span>
+                  <input id="nationalId" name="nationalId" inputmode="numeric" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span data-i18n="form.address">כתובת למשלוח הקבלה</span>
+                  <input id="address" name="address" autocomplete="street-address" />
+                </label>
+              </div>
+
+              <label class="field">
+                <span data-i18n="form.notes">הערה לישיבה</span>
+                <textarea id="notes" name="notes" rows="3"></textarea>
+              </label>
+
+              <p class="form-error" id="form-error" role="alert" hidden></p>
+
+              <button class="btn btn-wine" type="submit">
+                <span data-i18n="form.submit">שליחת הפרטים לישיבה</span>
+              </button>
+              <p class="privacy" data-i18n="form.privacy">
+                הפרטים משמשים את הישיבה לטיפול בתרומה וליצירת קשר בלבד.
+              </p>
+            </form>
+
+            <div class="success" id="success" hidden>
+              <p class="success-mark" aria-hidden="true">✓</p>
+              <h3 data-i18n="success.title">הפרטים נשלחו</h3>
+              <p data-i18n="success.body">
+                תודה. הישיבה קיבלה את הפנייה ותחזור אליכם. אם התרומה עוד לא הועברה, פרטי החשבון מופיעים כאן לצד הטופס.
+              </p>
+              <button class="btn btn-ghost dark" type="button" id="again" data-i18n="success.again">
+                שליחת פנייה נוספת
+              </button>
+            </div>
+          </div>
+
+          <aside class="side">
+            <div class="card bank-card">
+              <h2 data-i18n="bank.title">העברה בנקאית</h2>
+              <p data-i18n="bank.lead">
+                אלה פרטי החשבון שמפרסמת הישיבה. במטרת ההעברה כתבו: תרומה עבור ישיבת תפארת שלמה.
+              </p>
+              <dl class="bank-list">
+                <div>
+                  <dt data-i18n="bank.accountName">על שם</dt>
+                  <dd>עמותת בני חורין</dd>
+                </div>
+                <div>
+                  <dt data-i18n="bank.bank">בנק</dt>
+                  <dd data-i18n="bank.bankValue">פאגי (52)</dd>
+                </div>
+                <div>
+                  <dt data-i18n="bank.branch">סניף</dt>
+                  <dd>172</dd>
+                </div>
+                <div>
+                  <dt data-i18n="bank.account">חשבון</dt>
+                  <dd>035101</dd>
+                </div>
+              </dl>
+              <button class="btn btn-ghost dark" type="button" id="copy-bank" data-i18n="bank.copy">
+                העתקת פרטי החשבון
+              </button>
+              <p class="fine" data-i18n="bank.receipt">
+                לקבלה לפי סעיף 46 שולחים צילום אסמכתא אל Minhalan.tsh@gmail.com.
+              </p>
+              <p class="fine" data-i18n="bank.inactive">
+                תרומה בכרטיס אשראי ובביט אינה פעילה כרגע.
+              </p>
+            </div>
+
+            <div class="quote-card">
+              <p data-i18n="quote">
+                הישיבה נקראת על שם הרב שלמה מן ההר זצ"ל, דמות של שקידה בתורה ושל חיבור לתקומת עם ישראל בארצו.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="about" id="about">
+        <div class="about-inner">
+          <h2 data-i18n="about.title">קצת על הישיבה</h2>
+          <div class="about-copy">
+            <p data-i18n="about.p1">
+              ישיבת תפארת שלמה נוסדה בשנת תשע"ט ברמלה על ידי הרב יאיר גואלמן, כדי לבנות מרכז של תורה בעיר, יחד עם הגרעין התורני ותושבי רמלה.
+            </p>
+            <p data-i18n="about.p2">
+              הישיבה מגדלת תלמידים צעירים ללימוד תורה בגדלות, באהבה ובמסירות, מתוך הכרה בערך הלאומיות על פי דרכו של מרן הרב קוק זצ"ל. לצד זה יש לימודי חול רציניים וחיי חברה עשירים.
+            </p>
+            <p data-i18n="about.p3">
+              אפשר לקרוא עוד, לשמוע ולראות מהנעשה בישיבה באתר הראשי.
+            </p>
+            <a
+              class="btn btn-wine"
+              href="https://www.tiferet-shlomo.org.il/"
+              target="_blank"
+              rel="noopener"
+              data-i18n="about.cta"
+              >לאתר הישיבה</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div>
+        <strong data-i18n="brand.name">ישיבת תפארת שלמה</strong>
+        <p data-i18n="footer.visit">למגיעים ברכב: רחוב סמולנסקין 31, רמלה</p>
+        <p data-i18n="footer.mail">למשלוח דואר: רחוב חיים ויצמן 2, רמלה</p>
+      </div>
+      <div>
+        <p data-i18n="footer.rosh">ראש הישיבה, הרב יאיר: 052-7985789</p>
+        <p data-i18n="footer.admin">מנהל אדמיניסטרטיבי, איתם: 050-4260141</p>
+        <p><a href="https://www.tiferet-shlomo.org.il/">tiferet-shlomo.org.il</a></p>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script src="config.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
