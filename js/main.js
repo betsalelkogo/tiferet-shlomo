@@ -55,7 +55,7 @@ const STRINGS = {
     "purpose.campaign": "השלמת אבזור בית המדרש",
     "form.purpose": "ייעוד התרומה",
     "form.title": "פרטי התרומה",
-    "form.lede": "מלאו את הפרטים. הפנייה נשלחת במייל לישיבה, ומשם יחזרו אליכם לתיאום.",
+    "form.lede": "מלאו את הפרטים. בלחיצה ייפתח מייל מוכן אל הישיבה, ונשאר ללחוץ על שליחה.",
     "form.name": "שם מלא",
     "form.phone": "טלפון",
     "form.email": "אימייל",
@@ -103,9 +103,11 @@ const STRINGS = {
     "footer.mail": "למשלוח דואר: רחוב חיים ויצמן 2, רמלה",
     "footer.rosh": "ראש הישיבה, הרב יאיר: 052-7985789",
     "footer.admin": "מנהל אדמיניסטרטיבי, איתם: 050-4260141",
-    "success.title": "הפרטים נשלחו",
+    "success.title": "המייל מוכן לשליחה",
     "success.body":
-      "תודה. הישיבה קיבלה את הפנייה ותחזור אליכם. אם התרומה עוד לא הועברה, פרטי החשבון מופיעים כאן לצד הטופס.",
+      "נפתח מייל אל Minhalan.tsh@gmail.com עם כל הפרטים. לחצו על שליחה בחלון המייל כדי שהפנייה תגיע לישיבה. אם החלון לא נפתח, אפשר להעתיק את הפנייה.",
+    "success.copy": "העתקת הפנייה",
+    "success.copied": "הפנייה הועתקה",
     "success.again": "שליחת פנייה נוספת",
     "err.required": "נא למלא את כל שדות החובה.",
     "err.phone": "נא להשאיר מספר טלפון שאפשר לחזור אליו.",
@@ -176,7 +178,7 @@ const STRINGS = {
     "purpose.campaign": "Furnishing the beit midrash",
     "form.purpose": "Direct this gift toward",
     "form.title": "Donation details",
-    "form.lede": "Fill in the form. Your note is emailed to the yeshiva, and they will be in touch.",
+    "form.lede": "Fill in the form. A ready email to the yeshiva will open, and you only need to press send.",
     "form.name": "Full name",
     "form.phone": "Phone",
     "form.email": "Email",
@@ -225,9 +227,11 @@ const STRINGS = {
     "footer.mail": "Mail: 2 Haim Weizmann Street, Ramla",
     "footer.rosh": "Rosh yeshiva, Rabbi Yair: 052-7985789",
     "footer.admin": "Administrator, Eitam: 050-4260141",
-    "success.title": "Details sent",
+    "success.title": "The email is ready",
     "success.body":
-      "Thank you. The yeshiva has your note and will be in touch. If you have not transferred yet, the account details are beside the form.",
+      "An email to Minhalan.tsh@gmail.com opened with your details. Press send in that window so it reaches the yeshiva. If no window opened, copy the note instead.",
+    "success.copy": "Copy the note",
+    "success.copied": "Note copied",
     "success.again": "Send another note",
     "err.required": "Please fill in every required field.",
     "err.phone": "Please leave a phone number we can use to reach you.",
@@ -358,24 +362,59 @@ function dedicationLabel() {
   return t(key);
 }
 
-async function sendDonation(payload) {
+let lastMessage = "";
+
+function purposeText() {
+  return {
+    campaign: "השלמת אבזור בית המדרש",
+    ark: "ארון קודש",
+    bimah: "בימה",
+    ac: "מיזוג אוויר",
+    electric: "חשמל ותאורה",
+    ceiling: "תקרה אקוסטית",
+    cases: "ארונות ספרייה",
+    chairs: "כיסאות",
+    tables: "שולחנות",
+    wall: "קיר כניסה",
+    halakha: "ספרי הלכה",
+    rishonim: "ראשונים ואחרונים על הש״ס",
+    chumash: "חומשים",
+    siddur: "סידורים",
+    shas: "ש״ס בבלי",
+    emunah: "ספרי אמונה",
+  }[form.purpose.value] || "השלמת אבזור בית המדרש";
+}
+
+function buildMessage(status) {
+  return [
+    "פנייה חדשה מדף התרומות של בית המדרש",
+    "",
+    `שם: ${form.fullName.value.trim()}`,
+    `טלפון: ${form.phone.value.trim()}`,
+    `אימייל: ${form.email.value.trim()}`,
+    `סכום בשקלים: ${currentAmount()}`,
+    `ייעוד: ${purposeText()}`,
+    `סטטוס: ${status}`,
+    `הקדשה: ${dedicationLabel()}`,
+    `שם להקדשה: ${form.dedicationName.value.trim() || "—"}`,
+    `קבלה לפי סעיף 46: ${form.receipt.checked ? "כן" : "לא"}`,
+    `תעודת זהות: ${form.receipt.checked ? form.nationalId.value.trim() : "—"}`,
+    `כתובת: ${form.receipt.checked ? form.address.value.trim() : "—"}`,
+    `הערה: ${form.notes.value.trim() || "—"}`,
+    `שפת הטופס: ${lang === "he" ? "עברית" : "English"}`,
+  ].join("\n");
+}
+
+function openDonationEmail(message) {
   const email = (window.DONATION_CONFIG && window.DONATION_CONFIG.recipientEmail || "").trim();
   if (!email) {
     const error = new Error("missing-email");
     error.code = "noconfig";
     throw error;
   }
-  const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-  if (!response.ok) throw new Error("send-failed");
-  const data = await response.json().catch(() => ({}));
-  if (data.success === false || data.success === "false") throw new Error("send-failed");
+  const subject = "תרומה לבית המדרש החדש — ישיבת תפארת שלמה";
+  lastMessage = `אל: ${email}\nנושא: ${subject}\n\n${message}`;
+  window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
 }
 
 form.addEventListener("submit", async (event) => {
@@ -387,55 +426,13 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   showError("");
-  const submit = form.querySelector('[type="submit"]');
-  const submitLabel = submit.querySelector("span");
-  submit.disabled = true;
-  submitLabel.textContent = t("form.sending");
   const status = form.status.value === "paid" ? t("statusPaid") : t("statusPledge");
-  const payload = {
-    _subject: "תרומה לבית המדרש החדש — ישיבת תפארת שלמה",
-    _template: "table",
-    _captcha: "false",
-    _replyto: form.email.value.trim(),
-    שם: form.fullName.value.trim(),
-    טלפון: form.phone.value.trim(),
-    אימייל: form.email.value.trim(),
-    "סכום בשקלים": String(currentAmount()),
-    ייעוד: {
-      campaign: "השלמת אבזור בית המדרש",
-      ark: "ארון קודש",
-      bimah: "בימה",
-      ac: "מיזוג אוויר",
-      electric: "חשמל ותאורה",
-      ceiling: "תקרה אקוסטית",
-      cases: "ארונות ספרייה",
-      chairs: "כיסאות",
-      tables: "שולחנות",
-      wall: "קיר כניסה",
-      halakha: "ספרי הלכה",
-      rishonim: "ראשונים ואחרונים על הש״ס",
-      chumash: "חומשים",
-      siddur: "סידורים",
-      shas: "ש״ס בבלי",
-      emunah: "ספרי אמונה",
-    }[form.purpose.value] || "השלמת אבזור בית המדרש",
-    סטטוס: status,
-    הקדשה: dedicationLabel(),
-    "שם להקדשה": form.dedicationName.value.trim() || "—",
-    "קבלה לפי סעיף 46": form.receipt.checked ? "כן" : "לא",
-    "תעודת זהות": form.receipt.checked ? form.nationalId.value.trim() : "—",
-    כתובת: form.receipt.checked ? form.address.value.trim() : "—",
-    הערה: form.notes.value.trim() || "—",
-    "שפת הטופס": lang === "he" ? "עברית" : "English",
-  };
   try {
-    await sendDonation(payload);
+    openDonationEmail(buildMessage(status));
     form.hidden = true;
     success.hidden = false;
   } catch (error) {
     showError(error.code === "noconfig" ? t("err.noconfig") : t("err.send"));
-    submit.disabled = false;
-    submitLabel.textContent = t("form.submit");
   }
 });
 
@@ -451,6 +448,21 @@ document.querySelector("#again").addEventListener("click", () => {
   const submit = form.querySelector('[type="submit"]');
   submit.disabled = false;
   submit.querySelector("span").textContent = t("form.submit");
+});
+
+document.querySelector("#copy-message").addEventListener("click", async () => {
+  if (!lastMessage) return;
+  try {
+    await navigator.clipboard.writeText(lastMessage);
+    toast.hidden = false;
+    toast.textContent = t("success.copied");
+    window.setTimeout(() => {
+      toast.hidden = true;
+    }, 2200);
+  } catch (err) {
+    toast.hidden = false;
+    toast.textContent = lastMessage;
+  }
 });
 
 form.dedication.addEventListener("change", () => {

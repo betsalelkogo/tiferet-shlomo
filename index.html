@@ -217,7 +217,7 @@
           <div class="card form-card">
             <h2 data-i18n="form.title">פרטי התרומה</h2>
             <p class="card-lede" data-i18n="form.lede">
-              מלאו את הפרטים. הפנייה נשלחת במייל לישיבה, ומשם יחזרו אליכם לתיאום.
+              מלאו את הפרטים. בלחיצה ייפתח מייל מוכן אל הישיבה, ונשאר ללחוץ על שליחה.
             </p>
 
             <form id="donation-form" novalidate>
@@ -342,10 +342,13 @@
 
             <div class="success" id="success" hidden>
               <p class="success-mark" aria-hidden="true">✓</p>
-              <h3 data-i18n="success.title">הפרטים נשלחו</h3>
+              <h3 data-i18n="success.title">המייל מוכן לשליחה</h3>
               <p data-i18n="success.body">
-                תודה. הישיבה קיבלה את הפנייה ותחזור אליכם. אם התרומה עוד לא הועברה, פרטי החשבון מופיעים כאן לצד הטופס.
+                נפתח מייל אל Minhalan.tsh@gmail.com עם כל הפרטים. לחצו על שליחה בחלון המייל כדי שהפנייה תגיע לישיבה. אם החלון לא נפתח, אפשר להעתיק את הפנייה.
               </p>
+              <button class="btn btn-ghost dark" type="button" id="copy-message" data-i18n="success.copy">
+                העתקת הפנייה
+              </button>
               <button class="btn btn-ghost dark" type="button" id="again" data-i18n="success.again">
                 שליחת פנייה נוספת
               </button>
