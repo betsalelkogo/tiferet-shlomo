@@ -1,5 +1,4 @@
 // כתובת המייל שאליה נשלחות פניות התרומה.
-// כשתהיה הכתובת, עדכנו רק את השורה הזו ופרסמו מחדש.
 window.DONATION_CONFIG = {
-  recipientEmail: "",
+  recipientEmail: "Minhalan.tsh@gmail.com",
 };
