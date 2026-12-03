@@ -3,31 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>בונים בית מקדש מעט · ישיבת תפארת שלמה</title>
+    <title>מכרז על שם בית המדרש · ישיבת תפארת שלמה</title>
     <meta
       name="description"
-      content="שותפות בהקמת בית המדרש החדש של ישיבת תפארת שלמה ברמלה. פירוט תקציב להשלמת האבזור, וטופס תרומה לישיבה."
+      content="בית המדרש החדש של ישיבת תפארת שלמה ברמלה יוצא למכרז. מי שיציע את הסכום הגבוה ביותר יבחר את שמו של בית המדרש."
     />
     <meta name="theme-color" content="#1c3330" />
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <a class="skip" href="#donate" data-i18n="skip">דילוג לטופס התרומה</a>
+    <a class="skip" href="#bid" data-i18n="skip">דילוג לטופס ההצעה</a>
+
+    <div class="demo-banner" id="demo-banner" hidden>
+      <span data-i18n="demo.text">מצב הדגמה: ההצעות והתשלום מדומים, ונשמרים רק בדפדפן הזה.</span>
+      <button type="button" id="demo-reset" data-i18n="demo.reset">איפוס ההדגמה</button>
+    </div>
 
     <header class="site-header" id="top">
       <a class="brand" href="#top">
         <img class="logo" src="assets/logo.jpg" alt="ישיבת תפארת שלמה" data-i18n-alt="brand.name" />
       </a>
       <nav class="nav" aria-label="ניווט">
-        <a href="#budget" data-i18n="nav.budget">התקציב</a>
-        <a href="#donate" data-i18n="nav.donate">לתרומה</a>
+        <a href="#auction" data-i18n="nav.auction">המכרז</a>
+        <a href="#preview" data-i18n="nav.preview">ההדמיה</a>
+        <a href="#bid" data-i18n="nav.bid">הגשת הצעה</a>
         <a href="#about" data-i18n="nav.about">על הישיבה</a>
         <a
           href="https://www.tiferet-shlomo.org.il/"
@@ -44,203 +50,132 @@
     </header>
 
     <main>
-      <section class="hero">
+      <section class="hero" id="auction">
+        <div class="hero-media" aria-hidden="true">
+          <video
+            id="hero-video"
+            src="assets/project/hero.mp4"
+            poster="assets/project/render-ark.jpg"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+          ></video>
+        </div>
         <div class="hero-inner">
-          <p class="kicker" data-i18n="hero.kicker">בית המדרש החדש · פירוט תקציב להשלמת האבזור</p>
-          <h1 data-i18n="hero.title">בונים בית מקדש מעט</h1>
-          <p class="lede" data-i18n="hero.lede">
-            אנו מזמינים אתכם להיות שותפים בהקמת בית מדרש ראוי ומכובד, אשר ישמש את תלמידי הישיבה ללימוד תורה, לתפילה ולצמיחה רוחנית.
-          </p>
-          <div class="hero-actions">
-            <a class="btn btn-gold" href="#donate" data-i18n="hero.cta">לתרומה לבית המדרש</a>
-            <a class="btn btn-ghost" href="#budget" data-i18n="hero.secondary">לפירוט התקציב</a>
+          <div class="hero-copy">
+            <p class="kicker" data-i18n="hero.kicker">מכרז על שם בית המדרש החדש</p>
+            <h1 data-i18n="hero.title">בית המדרש ייקרא על שמכם</h1>
+            <p class="lede" data-i18n="hero.lede">
+              בית המדרש החדש של הישיבה יוצא למכרז. מי שיציע את הסכום הגבוה ביותר עד סוף המכרז יבחר את שמו של בית המדרש, והשם יופיע על הקיר בבית המדרש.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-gold" href="#bid" data-i18n="hero.cta">להגשת הצעה</a>
+              <a class="btn btn-ghost" href="#preview" data-i18n="hero.secondary">לראות את השם בהדמיה</a>
+            </div>
+          </div>
+
+          <div class="live-panel" aria-live="polite">
+            <p class="live-label" id="lead-label" data-i18n="live.lead">ההצעה המובילה</p>
+            <p class="live-amount" id="lead-amount">—</p>
+            <p class="live-sub" id="lead-sub"></p>
+            <div class="live-next">
+              <span data-i18n="live.next">ההצעה הבאה, לפחות</span>
+              <strong id="next-amount">—</strong>
+            </div>
+            <div class="countdown" id="countdown">
+              <p class="countdown-label" id="countdown-label" data-i18n="live.ends">עד סוף המכרז</p>
+              <div class="countdown-grid" id="countdown-grid">
+                <div><strong data-unit="d">00</strong><span data-i18n="cd.days">ימים</span></div>
+                <div><strong data-unit="h">00</strong><span data-i18n="cd.hours">שעות</span></div>
+                <div><strong data-unit="m">00</strong><span data-i18n="cd.minutes">דקות</span></div>
+                <div><strong data-unit="s">00</strong><span data-i18n="cd.seconds">שניות</span></div>
+              </div>
+              <p class="countdown-date" id="countdown-date"></p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="vision" id="vision">
-        <div class="vision-copy">
-          <h2 data-i18n="vision.title">בעזרתכם כך ייראה בית המדרש!</h2>
-          <p data-i18n="vision.caption">
-            המחשה של האולם המושלם, עם העמודים שכבר עומדים במבנה.
-          </p>
-        </div>
-        <figure>
-          <img
-            src="assets/project/vision-columns.jpg"
-            alt="המחשה של בית המדרש הבנוי, עם העמודים"
-            data-i18n-alt="vision.alt"
-          />
-        </figure>
-      </section>
-
-      <section class="facts" aria-label="facts">
-        <ul>
-          <li>
-            <span data-i18n="facts.equip.label">ציוד, ריהוט ותשתיות</span>
-            <strong>₪478,400</strong>
-          </li>
-          <li>
-            <span data-i18n="facts.books.label">ספרי קודש</span>
-            <strong>₪42,500</strong>
-          </li>
-          <li>
-            <span data-i18n="facts.total.label">סך התקציב המבוקש</span>
-            <strong>₪520,900</strong>
-          </li>
-        </ul>
-      </section>
-
-      <section class="budget" id="budget">
-        <div class="budget-inner">
-          <h2 data-i18n="budget.title">פירוט התקציב</h2>
-          <p data-i18n="budget.intro">
-            הסכומים שלפניכם הם יעדי התרומה להשלמת האבזור של בית המדרש החדש.
-          </p>
-
-          <h3 data-i18n="budget.equip">ציוד, ריהוט ותשתיות</h3>
-          <div class="table-wrap">
-            <table class="wide">
-              <thead>
-                <tr>
-                  <th data-i18n="budget.item">פרט</th>
-                  <th data-i18n="budget.qty">כמות</th>
-                  <th data-i18n="budget.unit">מחיר ליחידה (₪)</th>
-                  <th data-i18n="budget.sum">סה״כ (₪)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-i18n="item.ark">ארון קודש</td>
-                  <td>1</td>
-                  <td>150,000</td>
-                  <td>150,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.bimah">בימה</td>
-                  <td>1</td>
-                  <td>30,000</td>
-                  <td>30,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.ac">מיזוג אוויר</td>
-                  <td>—</td>
-                  <td>—</td>
-                  <td>80,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.electric">חשמל ותאורה</td>
-                  <td>—</td>
-                  <td>—</td>
-                  <td>45,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.ceiling">תקרה אקוסטית</td>
-                  <td data-i18n="qty.ceiling">280 מ״ר</td>
-                  <td>250</td>
-                  <td>70,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.cases">ארונות ספרייה</td>
-                  <td>2</td>
-                  <td>7,000</td>
-                  <td>14,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.chairs">כיסאות</td>
-                  <td>120</td>
-                  <td>120</td>
-                  <td>14,400</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.tables">שולחנות</td>
-                  <td>30</td>
-                  <td>2,000</td>
-                  <td>60,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.wall">קיר כניסה</td>
-                  <td>1</td>
-                  <td>15,000</td>
-                  <td>15,000</td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colspan="3" data-i18n="budget.equipTotal">סה״כ ציוד, ריהוט ותשתיות</td>
-                  <td>478,400</td>
-                </tr>
-              </tfoot>
-            </table>
+      <section class="preview" id="preview">
+        <div class="preview-inner">
+          <div class="preview-copy">
+            <h2 data-i18n="preview.title">כך ייראה בית המדרש עם השם שתבחרו</h2>
+            <p data-i18n="preview.lede">הקלידו שם, והוא יופיע על הקיר בהדמיית בית המדרש.</p>
           </div>
-
-          <h3 data-i18n="budget.books">ספרי קודש</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th data-i18n="budget.item">פרט</th>
-                  <th data-i18n="budget.sum">סה״כ (₪)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-i18n="item.halakha">ספרי הלכה</td>
-                  <td>5,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.rishonim">ראשונים ואחרונים על הש״ס</td>
-                  <td>9,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.chumash">חומשים</td>
-                  <td>6,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.siddur">סידורים</td>
-                  <td>6,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.shas">ש״ס בבלי</td>
-                  <td>12,000</td>
-                </tr>
-                <tr>
-                  <td data-i18n="item.emunah">ספרי אמונה</td>
-                  <td>4,500</td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td data-i18n="budget.booksTotal">סה״כ ספרי קודש</td>
-                  <td>42,500</td>
-                </tr>
-              </tfoot>
-            </table>
+          <div class="preview-grid">
+            <figure class="preview-main">
+              <canvas id="sign-canvas" role="img" aria-label="הדמיית בית המדרש עם השם שבחרתם" data-i18n-label="preview.alt"></canvas>
+            </figure>
+            <div class="preview-side">
+              <label class="field">
+                <span data-i18n="preview.input">שם בית המדרש</span>
+                <input id="preview-name" maxlength="40" autocomplete="off" data-i18n-placeholder="preview.placeholder" placeholder="למשל: היכל אברהם" />
+              </label>
+              <figure class="preview-close">
+                <canvas id="sign-close" aria-hidden="true"></canvas>
+                <figcaption data-i18n="preview.close">תקריב של הקיר</figcaption>
+              </figure>
+              <a class="btn btn-wine" href="#bid" data-i18n="preview.cta">להגשת הצעה עם השם הזה</a>
+            </div>
           </div>
-
-          <div class="grand">
-            <span data-i18n="budget.grandLabel">סך התקציב המבוקש</span>
-            <strong>₪520,900</strong>
-          </div>
-          <p class="budget-note" data-i18n="budget.note">
-            הסכומים הם יעדי תקציב לתרומה ואינם הצעות מחיר מחייבות.
-          </p>
         </div>
       </section>
 
-      <section class="donate" id="donate">
-        <div class="donate-grid">
+      <section class="how" id="how">
+        <div class="how-inner">
+          <h2 data-i18n="how.title">איך זה עובד</h2>
+          <ol class="steps">
+            <li>
+              <strong id="step-current-title">מחיר הפתיחה ₪650,000</strong>
+              <p id="step-current-body">המכרז נפתח בתרומה של ₪650,000.</p>
+            </li>
+            <li>
+              <strong data-i18n="how.s2.title">כל הצעה גבוהה לפחות ב־{inc}</strong>
+              <p data-i18n="how.s2.body">אפשר להציע גם יותר. רק סכום ההצעה המובילה מוצג כאן באתר.</p>
+            </li>
+            <li>
+              <strong data-i18n="how.s3.title">דמי רישום של {fee}</strong>
+              <p data-i18n="how.s3.body">כל הצעה מוגשת עם תשלום של {fee} בכרטיס אשראי, ומתקבלת עליו קבלה לפי סעיף 46. ההצעה נרשמת מיד אחרי התשלום.</p>
+            </li>
+            <li>
+              <strong data-i18n="how.s4.title">השעון סופר לאחור</strong>
+              <p id="step-close-body">המכרז נסגר בתאריך שנקבע. ההצעה הגבוהה ביותר באותו רגע זוכה.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="bid" id="bid">
+        <div class="bid-grid">
           <div class="card form-card">
-            <h2 data-i18n="form.title">פרטי התרומה</h2>
-            <p class="card-lede" data-i18n="form.lede">
-              מלאו את הפרטים. הפנייה נשלחת ישירות למייל הישיבה.
+            <h2 data-i18n="form.title">הגשת הצעה</h2>
+            <p class="card-lede">
+              <span data-i18n="form.minLabel">ההצעה המינימלית כרגע:</span>
+              <strong id="form-min">—</strong>
             </p>
 
-            <form id="donation-form" novalidate>
+            <form id="bid-form" novalidate>
               <div class="honeypot" aria-hidden="true">
                 <label for="extra-field">Leave blank</label>
                 <input id="extra-field" name="_honey" tabindex="-1" autocomplete="off" />
               </div>
+
+              <fieldset class="amount-set">
+                <legend data-i18n="form.amount">סכום ההצעה בשקלים</legend>
+                <div class="amounts" id="quick-amounts"></div>
+                <label class="field custom-amount">
+                  <span class="sr-only" data-i18n="form.amountInput">סכום ההצעה</span>
+                  <input id="amount" name="amount" type="number" step="1000" inputmode="numeric" required />
+                </label>
+              </fieldset>
+
+              <label class="field">
+                <span data-i18n="form.chosenName">השם שתבחרו לבית המדרש</span>
+                <input id="chosenName" name="chosenName" maxlength="40" autocomplete="off" required />
+                <small class="hint" data-i18n="form.chosenHint">השם כפוף לאישור הישיבה, ואינו מוצג באתר.</small>
+              </label>
 
               <div class="fields">
                 <label class="field">
@@ -251,159 +186,50 @@
                   <span data-i18n="form.phone">טלפון</span>
                   <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required />
                 </label>
-                <label class="field field-wide">
+                <label class="field">
                   <span data-i18n="form.email">אימייל</span>
                   <input id="email" name="email" type="email" autocomplete="email" required />
                 </label>
-              </div>
-
-              <fieldset class="amount-set">
-                <legend data-i18n="form.amount">סכום התרומה בשקלים</legend>
-                <div class="amounts" id="amounts">
-                  <button type="button" data-amount="120" data-purpose="chairs"><strong>₪120</strong><small data-i18n="gift.chair">כיסא</small></button>
-                  <button type="button" data-amount="250" data-purpose="ceiling"><strong>₪250</strong><small data-i18n="gift.ceiling">מ״ר תקרה</small></button>
-                  <button type="button" data-amount="2000" data-purpose="tables"><strong>₪2,000</strong><small data-i18n="gift.table">שולחן</small></button>
-                  <button type="button" data-amount="5000" data-purpose="halakha"><strong>₪5,000</strong><small data-i18n="item.halakha">ספרי הלכה</small></button>
-                  <button type="button" data-amount="7000" data-purpose="cases"><strong>₪7,000</strong><small data-i18n="gift.case">ארון ספרייה</small></button>
-                  <button type="button" data-amount="custom" data-i18n="form.custom">סכום אחר</button>
-                </div>
-                <label class="field custom-amount" id="custom-amount-wrap" hidden>
-                  <span data-i18n="form.customLabel">הסכום שלי</span>
-                  <input id="customAmount" name="customAmount" type="number" min="1" step="1" inputmode="numeric" />
-                </label>
-              </fieldset>
-
-              <fieldset class="status-set">
-                <legend data-i18n="form.status">איפה הדברים עומדים</legend>
-                <div class="choices">
-                  <label>
-                    <input type="radio" name="status" value="pledge" checked />
-                    <span data-i18n="form.statusPledge">אני רוצה לתרום ועדיין לא העברתי</span>
-                  </label>
-                  <label>
-                    <input type="radio" name="status" value="paid" />
-                    <span data-i18n="form.statusPaid">כבר העברתי, ואשמח לאישור</span>
-                  </label>
-                </div>
-              </fieldset>
-
-              <div class="fields">
-                <label class="field field-wide">
-                  <span data-i18n="form.purpose">ייעוד התרומה</span>
-                  <select id="purpose" name="purpose">
-                    <option value="campaign" data-i18n="purpose.campaign">השלמת אבזור בית המדרש</option>
-                    <option value="ark" data-i18n="item.ark">ארון קודש</option>
-                    <option value="bimah" data-i18n="item.bimah">בימה</option>
-                    <option value="ac" data-i18n="item.ac">מיזוג אוויר</option>
-                    <option value="electric" data-i18n="item.electric">חשמל ותאורה</option>
-                    <option value="ceiling" data-i18n="item.ceiling">תקרה אקוסטית</option>
-                    <option value="cases" data-i18n="item.cases">ארונות ספרייה</option>
-                    <option value="chairs" data-i18n="item.chairs">כיסאות</option>
-                    <option value="tables" data-i18n="item.tables">שולחנות</option>
-                    <option value="wall" data-i18n="item.wall">קיר כניסה</option>
-                    <option value="halakha" data-i18n="item.halakha">ספרי הלכה</option>
-                    <option value="rishonim" data-i18n="item.rishonim">ראשונים ואחרונים על הש״ס</option>
-                    <option value="chumash" data-i18n="item.chumash">חומשים</option>
-                    <option value="siddur" data-i18n="item.siddur">סידורים</option>
-                    <option value="shas" data-i18n="item.shas">ש״ס בבלי</option>
-                    <option value="emunah" data-i18n="item.emunah">ספרי אמונה</option>
-                  </select>
-                </label>
                 <label class="field">
-                  <span data-i18n="form.dedication">הקדשה</span>
-                  <select id="dedication" name="dedication">
-                    <option value="general" data-i18n="ded.general">תרומה כללית</option>
-                    <option value="memory" data-i18n="ded.memory">לעילוי נשמת</option>
-                    <option value="refuah" data-i18n="ded.refuah">לרפואת</option>
-                    <option value="hatzlacha" data-i18n="ded.hatzlacha">להצלחת</option>
-                    <option value="simcha" data-i18n="ded.simcha">לרגל שמחה</option>
-                  </select>
-                </label>
-                <label class="field" id="dedication-name-wrap" hidden>
-                  <span data-i18n="form.dedicationName">שם להקדשה</span>
-                  <input id="dedicationName" name="dedicationName" />
+                  <span data-i18n="form.id">תעודת זהות (לקבלה)</span>
+                  <input id="nationalId" name="nationalId" inputmode="numeric" autocomplete="off" required />
                 </label>
               </div>
 
               <label class="check">
-                <input id="receipt" name="receipt" type="checkbox" />
-                <span data-i18n="form.receipt">אבקש קבלה לפי סעיף 46</span>
-              </label>
-
-              <div class="fields receipt-fields" id="receipt-fields" hidden>
-                <label class="field">
-                  <span data-i18n="form.id">תעודת זהות</span>
-                  <input id="nationalId" name="nationalId" inputmode="numeric" autocomplete="off" />
-                </label>
-                <label class="field">
-                  <span data-i18n="form.address">כתובת למשלוח הקבלה</span>
-                  <input id="address" name="address" autocomplete="street-address" />
-                </label>
-              </div>
-
-              <label class="field">
-                <span data-i18n="form.notes">הערה לישיבה</span>
-                <textarea id="notes" name="notes" rows="3"></textarea>
+                <input id="terms" name="terms" type="checkbox" required />
+                <span data-i18n="form.terms">ידוע לי שאם ההצעה שלי תזכה במכרז, אני מתחייב לתרום לישיבה את הסכום שהצעתי.</span>
               </label>
 
               <p class="form-error" id="form-error" role="alert" hidden></p>
 
               <button class="btn btn-wine" type="submit">
-                <span data-i18n="form.submit">שליחת הפרטים לישיבה</span>
+                <span data-i18n="form.submit">לתשלום דמי רישום ({fee}) ושליחת ההצעה</span>
               </button>
               <p class="privacy" data-i18n="form.privacy">
-                הפרטים משמשים את הישיבה לטיפול בתרומה וליצירת קשר בלבד.
+                באתר מוצג רק סכום ההצעה. הפרטים שלכם והשם שבחרתם נשמרים אצל הישיבה בלבד.
               </p>
             </form>
 
             <div class="success" id="success" hidden>
               <p class="success-mark" aria-hidden="true">✓</p>
-              <h3 data-i18n="success.title">הפרטים נשלחו</h3>
-              <p data-i18n="success.body">
-                תודה. הפנייה נשלחה אל מייל הישיבה. אם התרומה עוד לא הועברה, פרטי החשבון מופיעים כאן לצד הטופס.
-              </p>
-              <button class="btn btn-ghost dark" type="button" id="copy-message" data-i18n="success.copy">
-                העתקת הפנייה
-              </button>
-              <button class="btn btn-ghost dark" type="button" id="again" data-i18n="success.again">
-                שליחת פנייה נוספת
-              </button>
+              <h3 data-i18n="success.title">ההצעה נרשמה</h3>
+              <p id="success-body"></p>
+              <a class="btn btn-ghost dark" href="#auction" data-i18n="success.back">להצעה המובילה</a>
+              <button class="btn btn-ghost dark" type="button" id="again" data-i18n="success.again">הגשת הצעה נוספת</button>
+            </div>
+
+            <div class="closed" id="closed" hidden>
+              <h3 data-i18n="closed.title">המכרז הסתיים</h3>
+              <p data-i18n="closed.body">תודה לכל המציעים. הישיבה תיצור קשר עם בעל ההצעה הזוכה.</p>
             </div>
           </div>
 
           <aside class="side">
-            <div class="card bank-card">
-              <h2 data-i18n="bank.title">העברה בנקאית</h2>
-              <p data-i18n="bank.lead">
-                אלה פרטי החשבון שמפרסמת הישיבה. במטרת ההעברה כתבו: תרומה לבית המדרש, ישיבת תפארת שלמה.
-              </p>
-              <dl class="bank-list">
-                <div>
-                  <dt data-i18n="bank.accountName">על שם</dt>
-                  <dd>עמותת בני חורין</dd>
-                </div>
-                <div>
-                  <dt data-i18n="bank.bank">בנק</dt>
-                  <dd data-i18n="bank.bankValue">פאגי (52)</dd>
-                </div>
-                <div>
-                  <dt data-i18n="bank.branch">סניף</dt>
-                  <dd>172</dd>
-                </div>
-                <div>
-                  <dt data-i18n="bank.account">חשבון</dt>
-                  <dd>035101</dd>
-                </div>
-              </dl>
-              <button class="btn btn-ghost dark" type="button" id="copy-bank" data-i18n="bank.copy">
-                העתקת פרטי החשבון
-              </button>
-              <p class="fine" data-i18n="bank.receipt">
-                לקבלה לפי סעיף 46 שולחים צילום אסמכתא אל Minhalan.tsh@gmail.com.
-              </p>
-              <p class="fine" data-i18n="bank.inactive">
-                תרומה בכרטיס אשראי ובביט אינה פעילה כרגע.
-              </p>
+            <div class="card history-card">
+              <h2 data-i18n="history.title">ההצעות עד כה</h2>
+              <ol class="history" id="history"></ol>
+              <p class="fine" id="history-empty" data-i18n="history.empty" hidden>עדיין אין הצעות. ההצעה הראשונה מתחילה ב־{start}.</p>
             </div>
 
             <div class="quote-card">
@@ -411,7 +237,76 @@
                 הישיבה נקראת על שם הרב שלמה מן ההר זצ"ל, דמות של שקידה בתורה ושל חיבור לתקומת עם ישראל בארצו.
               </p>
             </div>
+
+            <p class="fine side-contact" data-i18n="side.contact">שאלות על המכרז: איתם, 050-4260141</p>
           </aside>
+        </div>
+      </section>
+
+      <section class="gallery" id="gallery">
+        <div class="gallery-inner">
+          <h2 data-i18n="gallery.title">המקום וההמחשות</h2>
+          <p data-i18n="gallery.intro">
+            כך נראה החלל היום, וכך מתוכננים הריהוט וארון הקודש.
+          </p>
+          <div class="gallery-grid">
+            <figure>
+              <img src="assets/project/hall-today.jpg" alt="" data-i18n-alt="cap.hall" />
+              <figcaption data-i18n="cap.hall">האולם היום, עם העמודים</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/outside.jpg" alt="" data-i18n-alt="cap.outside" />
+              <figcaption data-i18n="cap.outside">המבנה מבחוץ</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/works.jpg" alt="" data-i18n-alt="cap.works" />
+              <figcaption data-i18n="cap.works">במהלך העבודות</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/room-5.jpg" alt="" data-i18n-alt="cap.room" />
+              <figcaption data-i18n="cap.room">החדר המיועד לבית המדרש</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/render-hall.jpg" alt="" data-i18n-alt="cap.render" />
+              <figcaption data-i18n="cap.render">המחשה נוספת של האולם</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/render-ark.jpg" alt="" data-i18n-alt="cap.renderArk" />
+              <figcaption data-i18n="cap.renderArk">הדמיה: ארון הקודש והבימה</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/render-entrance.jpg" alt="" data-i18n-alt="cap.renderEntrance" />
+              <figcaption data-i18n="cap.renderEntrance">הדמיה: הכניסה וארונות הספרים</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/render-entrance-2.jpg" alt="" data-i18n-alt="cap.renderEntrance2" />
+              <figcaption data-i18n="cap.renderEntrance2">הדמיה: מבט מהבימה אל הכניסה</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/render-side.jpg" alt="" data-i18n-alt="cap.renderSide" />
+              <figcaption data-i18n="cap.renderSide">הדמיה: מבט לאורך האולם</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/bimah.jpg" alt="" data-i18n-alt="cap.bimah" />
+              <figcaption data-i18n="cap.bimah">הבימה</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/table.jpg" alt="" data-i18n-alt="cap.aron" />
+              <figcaption data-i18n="cap.aron">ארון קודש</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/shtender.jpg" alt="" data-i18n-alt="cap.shtender" />
+              <figcaption data-i18n="cap.shtender">עמוד תפילה</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/shelves.jpg" alt="" data-i18n-alt="cap.shelves" />
+              <figcaption data-i18n="cap.shelves">ארונות הספרים</figcaption>
+            </figure>
+            <figure>
+              <img src="assets/project/aron.jpg" alt="" data-i18n-alt="cap.table" />
+              <figcaption data-i18n="cap.table">שולחן לימוד</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
@@ -439,66 +334,9 @@
           </div>
         </div>
       </section>
-
-      <section class="gallery" id="gallery">
-        <div class="gallery-inner">
-          <h2 data-i18n="gallery.title">המקום וההמחשות</h2>
-          <p data-i18n="gallery.intro">
-            כך נראה החלל היום, וכך מתוכננים הריהוט וארון הקודש.
-          </p>
-          <div class="gallery-grid">
-            <figure>
-              <img src="assets/project/hall-today.jpg" alt="" data-i18n-alt="cap.hall" />
-              <figcaption data-i18n="cap.hall">האולם היום, עם העמודים</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/outside.jpg" alt="" data-i18n-alt="cap.outside" />
-              <figcaption data-i18n="cap.outside">המבנה מבחוץ</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/works.jpg" alt="" data-i18n-alt="cap.works" />
-              <figcaption data-i18n="cap.works">במהלך העבודות</figcaption>
-            </figure>
-  
-            <figure>
-              <img src="assets/project/room-5.jpg" alt="" data-i18n-alt="cap.room" />
-              <figcaption data-i18n="cap.room">החדר המיועד לבית המדרש</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/render-hall.jpg" alt="" data-i18n-alt="cap.render" />
-              <figcaption data-i18n="cap.render">המחשה נוספת של האולם</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/bimah.jpg" alt="" data-i18n-alt="cap.bimah" />
-              <figcaption data-i18n="cap.bimah">הבימה</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/table.jpg" alt="" data-i18n-alt="cap.table" />
-              <figcaption data-i18n="cap.aron">ארון קודש</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/shtender.jpg" alt="" data-i18n-alt="cap.shtender" />
-              <figcaption data-i18n="cap.shtender">עמוד תפילה</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/shelves.jpg" alt="" data-i18n-alt="cap.shelves" />
-              <figcaption data-i18n="cap.shelves">ארונות הספרים</figcaption>
-            </figure>
-            <figure>
-              <img src="assets/project/aron.jpg" alt="" data-i18n-alt="cap.aron" />
-              <figcaption data-i18n="cap.table">שולחן לימוד</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
-      <div>
-        <strong data-i18n="brand.name">ישיבת תפארת שלמה</strong>
-        <p data-i18n="footer.visit">למגיעים ברכב: רחוב סמולנסקין 31, רמלה</p>
-        <p data-i18n="footer.mail">למשלוח דואר: רחוב חיים ויצמן 2, רמלה</p>
-      </div>
       <div>
         <p data-i18n="footer.rosh">ראש הישיבה, הרב יאיר: 052-7985789</p>
         <p data-i18n="footer.admin">מנהל אדמיניסטרטיבי, איתם: 050-4260141</p>
@@ -506,9 +344,23 @@
       </div>
     </footer>
 
+    <dialog class="pay-dialog" id="pay-dialog">
+      <form method="dialog">
+        <h3 data-i18n="pay.title">תשלום דמי רישום</h3>
+        <p class="pay-amount" id="pay-amount"></p>
+        <p data-i18n="pay.demo">במצב הדגמה לא מתבצע חיוב. באתר האמיתי ייפתח כאן דף הסליקה המאובטח, ותישלח קבלה לפי סעיף 46.</p>
+        <div class="pay-actions">
+          <button class="btn btn-wine" value="confirm" data-i18n="pay.confirm">אישור התשלום (הדגמה)</button>
+          <button class="btn btn-ghost dark" value="cancel" data-i18n="pay.cancel">ביטול</button>
+        </div>
+      </form>
+    </dialog>
+
     <div class="toast" id="toast" role="status" hidden></div>
 
     <script src="config.js"></script>
+    <script src="js/sign.js"></script>
+    <script src="js/auction.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>
