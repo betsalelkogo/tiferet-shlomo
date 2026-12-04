@@ -69,7 +69,22 @@ export function readBid(body) {
     bid.phone.replace(/\D/g, "").length >= 9 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(bid.email) &&
     validIsraeliId(bid.nationalId);
-  return valid ? bid : null;
+  if (!valid) return null;
+  return { ...bid, nationalId: bid.nationalId.replace(/\D/g, "").padStart(9, "0") };
+}
+
+// A bidder pays the registration fee once; any earlier bid with a payment
+// reference (confirmed or outbid after paying) covers later bids.
+export async function feeAlreadyPaid(nationalId) {
+  const [row] = await query(
+    `select exists (
+       select 1 from bids
+       where payment_ref is not null
+         and lpad(regexp_replace(national_id, '[^0-9]', '', 'g'), 9, '0') = $1
+     ) as paid`,
+    [nationalId],
+  );
+  return Boolean(row && row.paid);
 }
 
 export async function insertPending(bid) {
@@ -100,7 +115,10 @@ export async function confirmBid(id, paymentRef) {
   const previous = before[0] && before[0].top !== null ? Number(before[0].top) : null;
   if (updated.length > 0) return { ok: true, previous };
 
-  await query("update bids set status = 'rejected' where id = $1::bigint and status = 'pending'", [id]);
+  await query(
+    "update bids set status = 'rejected', payment_ref = $2 where id = $1::bigint and status = 'pending'",
+    [id, paymentRef],
+  );
   const top = await leadingAmount();
   return { ok: false, reason: isClosed() ? "closed" : "outbid", min: minimumAfter(top) };
 }

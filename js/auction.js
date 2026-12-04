@@ -99,7 +99,7 @@ const Auction = (() => {
     }
     await refresh(true).catch(() => {});
     if (response.ok && data.confirmed) {
-      return { ok: true, confirmed: true, previous: data.previous ?? null };
+      return { ok: true, confirmed: true, previous: data.previous ?? null, feeWaived: Boolean(data.feeWaived) };
     }
     return { ok: false, reason: data.reason || "send" };
   }

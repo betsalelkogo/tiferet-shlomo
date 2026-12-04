@@ -1,5 +1,5 @@
 import { ensureSchema } from "./_db.js";
-import { confirmBid, insertPending, isClosed, leadingAmount, minimumAfter, readBid, rules } from "./_auction.js";
+import { confirmBid, feeAlreadyPaid, insertPending, isClosed, leadingAmount, minimumAfter, readBid, rules } from "./_auction.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -17,7 +17,14 @@ export default async function handler(req, res) {
     const min = minimumAfter(await leadingAmount());
     if (bid.amount < min) return res.status(409).json({ reason: "outbid", min });
 
+    const feeWaived = await feeAlreadyPaid(bid.nationalId);
     const id = await insertPending(bid);
+
+    if (feeWaived) {
+      const result = await confirmBid(id, "fee-paid-earlier");
+      if (!result.ok) return res.status(409).json({ reason: result.reason, min: result.min });
+      return res.status(200).json({ ok: true, confirmed: true, feeWaived, amount: bid.amount, previous: result.previous });
+    }
 
     if (rules.payment === "mock") {
       const result = await confirmBid(id, "mock");

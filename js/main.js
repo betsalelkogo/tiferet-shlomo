@@ -52,7 +52,7 @@ const STRINGS = {
     "how.s2.body": "אפשר להציע גם יותר. רק סכום ההצעה המובילה מוצג כאן באתר.",
     "how.s3.title": "דמי רישום של {fee}",
     "how.s3.body":
-      "כל הצעה מוגשת עם תשלום של {fee} בכרטיס אשראי, ומתקבלת עליו קבלה לפי סעיף 46. ההצעה נרשמת מיד אחרי התשלום.",
+      "ההצעה הראשונה מוגשת עם תשלום של {fee} בכרטיס אשראי, ומתקבלת עליו קבלה לפי סעיף 46. הצעות נוספות שלכם כדי להעלות את הסכום לא דורשות תשלום נוסף.",
     "how.s4.title": "השעון סופר לאחור",
     "how.s4.body": "המכרז נסגר ב{date}. ההצעה הגבוהה ביותר באותו רגע זוכה.",
     "how.s4.bodyTbd": "מועד הסגירה יפורסם בקרוב. ההצעה הגבוהה ביותר ברגע הסגירה זוכה.",
@@ -69,6 +69,7 @@ const STRINGS = {
     "form.id": "תעודת זהות (לקבלה)",
     "form.terms": "ידוע לי שאם ההצעה שלי תזכה במכרז, אני מתחייב לתרום לישיבה את הסכום שהצעתי.",
     "form.submit": "לתשלום דמי רישום ({fee}) ושליחת ההצעה",
+    "form.submitPaid": "שליחת ההצעה (דמי הרישום כבר שולמו)",
     "form.sending": "רגע…",
     "form.privacy": "באתר מוצג רק סכום ההצעה. הפרטים שלכם והשם שבחרתם נשמרים אצל הישיבה בלבד.",
     "success.title": "ההצעה נרשמה",
@@ -179,7 +180,7 @@ const STRINGS = {
     "how.s2.body": "You may bid more. Only the amount of the leading bid is shown on the site.",
     "how.s3.title": "A {fee} registration fee",
     "how.s3.body":
-      "Each bid is placed with a {fee} credit card payment, with a Section 46 tax receipt. The bid is recorded as soon as the payment goes through.",
+      "Your first bid is placed with a {fee} credit card payment, with a Section 46 tax receipt. Raising your own bid later needs no further payment.",
     "how.s4.title": "The clock counts down",
     "how.s4.body": "The auction closes on {date}. The highest bid at that moment wins.",
     "how.s4.bodyTbd": "The closing date will be announced soon. The highest bid at closing wins.",
@@ -196,6 +197,7 @@ const STRINGS = {
     "form.id": "Israeli ID number (for the receipt)",
     "form.terms": "I understand that if my bid wins, I commit to donate the amount I bid to the yeshiva.",
     "form.submit": "Pay the {fee} fee and place the bid",
+    "form.submitPaid": "Place the bid (fee already paid)",
     "form.sending": "One moment…",
     "form.privacy": "Only the bid amount is shown on the site. Your details and chosen name stay with the yeshiva.",
     "success.title": "Your bid is in",
@@ -265,7 +267,36 @@ const amountInput = document.querySelector("#amount");
 const chosenInput = document.querySelector("#chosenName");
 const previewInput = document.querySelector("#preview-name");
 const payDialog = document.querySelector("#pay-dialog");
+const PAID_KEY = "tsh-fee-paid";
 let lang = "he";
+
+function normalizeId(value) {
+  return String(value || "").replace(/\D/g, "").padStart(9, "0");
+}
+
+const paidIds = new Set(
+  (() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PAID_KEY));
+      return Array.isArray(saved) ? saved : [];
+    } catch (err) {
+      return [];
+    }
+  })(),
+);
+
+function feePaid() {
+  return paidIds.has(normalizeId(form.nationalId.value));
+}
+
+function rememberFeePaid(nationalId) {
+  paidIds.add(normalizeId(nationalId));
+  try {
+    localStorage.setItem(PAID_KEY, JSON.stringify([...paidIds]));
+  } catch (err) {
+    /* private mode */
+  }
+}
 
 function showToast(message, ms = 5000) {
   toast.textContent = message;
@@ -440,8 +471,17 @@ function renderAuction() {
   document.querySelectorAll('a[href="#bid"].btn').forEach((link) => {
     link.hidden = closed;
   });
+  renderSubmit();
   tick();
 }
+
+function renderSubmit() {
+  const submit = form.querySelector('[type="submit"]');
+  if (submit.disabled) return;
+  submit.querySelector("span").textContent = t(feePaid() ? "form.submitPaid" : "form.submit");
+}
+
+form.nationalId.addEventListener("input", renderSubmit);
 
 function tick() {
   const { endsAt } = Auction.state;
@@ -564,16 +604,19 @@ function bidEmail(details, previous, payment) {
     `אימייל: ${details.email}`,
     `תעודת זהות: ${details.nationalId}`,
     "",
-    `דמי רישום: ${money(cfg.registrationFee)}, ${payment}`,
+    `דמי רישום: ${payment}`,
     `מועד ההצעה: ${when}`,
     `שפת האתר: ${details.lang === "he" ? "עברית" : "English"}`,
   ].join("\n");
 }
 
 // Sent from the browser: the free Web3Forms plan refuses server-side calls.
-async function sendBidEmail(details, previous) {
+async function sendBidEmail(details, previous, feeWaived) {
   if (!cfg.notifyEmail || !cfg.web3formsKey) return false;
   const tag = Auction.isDemo ? "הדגמה" : "בדיקה";
+  const payment = feeWaived
+    ? "לא נגבו הפעם, שולמו כבר בהצעה קודמת של המציע"
+    : `${money(cfg.registrationFee)}, תשלום מדומה (${tag}, לא בוצע חיוב)`;
   const response = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -584,7 +627,7 @@ async function sendBidEmail(details, previous) {
       name: details.fullName,
       email: details.email,
       replyto: details.email,
-      message: bidEmail(details, previous, `תשלום מדומה (${tag}, לא בוצע חיוב)`),
+      message: bidEmail(details, previous, payment),
       botcheck: "",
     }),
   });
@@ -614,16 +657,17 @@ form.addEventListener("submit", async (event) => {
   submitLabel.textContent = t("form.sending");
   const restore = () => {
     submit.disabled = false;
-    submitLabel.textContent = t("form.submit");
+    renderSubmit();
   };
 
   const details = bidDetails(amount);
-  const notify = async (previous) => {
-    const sent = await sendBidEmail(details, previous).catch(() => false);
+  const alreadyPaid = feePaid();
+  const notify = async (previous, feeWaived) => {
+    const sent = await sendBidEmail(details, previous, feeWaived).catch(() => false);
     if (!sent) showToast(t("err.notify"));
   };
 
-  if (Auction.isDemo || cfg.payment === "mock") {
+  if ((Auction.isDemo || cfg.payment === "mock") && !alreadyPaid) {
     const paid = await confirmDemoPayment(amount);
     if (!paid) {
       restore();
@@ -632,24 +676,26 @@ form.addEventListener("submit", async (event) => {
   }
 
   if (Auction.isDemo) {
-    restore();
     const previous = Auction.leading();
     const result = Auction.placeDemoBid(amount);
+    rememberFeePaid(details.nationalId);
+    restore();
     if (!result.ok) {
       showError(failReason(result.reason));
       return;
     }
     showSuccess(amount);
-    await notify(previous && previous.amount);
+    await notify(previous && previous.amount, alreadyPaid);
     return;
   }
 
   try {
     const result = await Auction.startLiveBid(details);
     if (result.confirmed) {
+      rememberFeePaid(details.nationalId);
       restore();
       showSuccess(amount);
-      await notify(result.previous);
+      await notify(result.previous, result.feeWaived);
     } else if (!result.ok) {
       showError(failReason(result.reason));
       restore();
@@ -676,9 +722,8 @@ amountInput.addEventListener("input", () => {
 });
 
 document.querySelector("#again").addEventListener("click", () => {
-  form.reset();
-  previewInput.value = "";
-  updatePreview();
+  amountInput.value = "";
+  form.terms.checked = false;
   success.hidden = true;
   form.hidden = false;
   renderAuction();
