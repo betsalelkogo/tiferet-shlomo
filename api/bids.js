@@ -1,0 +1,35 @@
+import { ensureSchema } from "./_db.js";
+import { confirmBid, insertPending, isClosed, leadingAmount, minimumAfter, readBid, rules } from "./_auction.js";
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ reason: "method" });
+  }
+  res.setHeader("Cache-Control", "no-store");
+
+  const bid = readBid(typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body);
+  if (!bid) return res.status(400).json({ reason: "invalid" });
+  if (isClosed()) return res.status(409).json({ reason: "closed" });
+
+  try {
+    await ensureSchema();
+    const min = minimumAfter(await leadingAmount());
+    if (bid.amount < min) return res.status(409).json({ reason: "outbid", min });
+
+    const id = await insertPending(bid);
+
+    if (rules.payment === "mock") {
+      const result = await confirmBid(id, "mock");
+      if (!result.ok) return res.status(409).json({ reason: result.reason, min: result.min });
+      return res.status(200).json({ ok: true, confirmed: true, amount: bid.amount, previous: result.previous });
+    }
+
+    // A real payment provider plugs in here: create a payment page for this
+    // bid, return its URL, and call confirmBid() from the provider's callback.
+    return res.status(501).json({ reason: "payment-not-configured" });
+  } catch (error) {
+    console.error("bid failed", error);
+    return res.status(500).json({ reason: "server" });
+  }
+}

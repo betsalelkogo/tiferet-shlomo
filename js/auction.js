@@ -5,6 +5,7 @@ const Auction = (() => {
   const DEMO_KEY = "tsh-auction-demo";
   const POLL_MS = 15000;
   const listeners = new Set();
+  let live = config.mode === "live";
   let state = { bids: [], endsAt: Date.parse(config.endsAt) || null };
 
   function minimumBid() {
@@ -55,18 +56,20 @@ const Auction = (() => {
     }
   }
 
-  async function liveLoad() {
-    const response = await fetch(`${config.apiBase}/auction`, { headers: { Accept: "application/json" } });
+  // `fresh` skips the few seconds of CDN caching on the state endpoint.
+  async function liveLoad(fresh) {
+    const url = `${config.apiBase}/auction${fresh ? `?t=${Date.now()}` : ""}`;
+    const response = await fetch(url, { headers: { Accept: "application/json" } });
     if (!response.ok) throw new Error("auction-load-failed");
     const data = await response.json();
     return {
-      bids: (data.bids || []).map((bid) => ({ amount: Number(bid.amount), at: Date.parse(bid.at) })),
+      bids: (data.bids || []).map((bid) => ({ amount: Number(bid.amount), at: Number(bid.at) })),
       endsAt: Date.parse(data.endsAt) || null,
     };
   }
 
-  async function refresh() {
-    state = config.mode === "live" ? await liveLoad() : demoLoad();
+  async function refresh(fresh = false) {
+    state = live ? await liveLoad(fresh) : demoLoad();
     emit();
   }
 
@@ -90,11 +93,15 @@ const Auction = (() => {
       body: JSON.stringify(details),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.paymentUrl) {
-      return { ok: false, reason: data.reason || "send" };
+    if (response.ok && data.paymentUrl) {
+      window.location.assign(data.paymentUrl);
+      return { ok: true, redirecting: true };
     }
-    window.location.assign(data.paymentUrl);
-    return { ok: true, redirecting: true };
+    await refresh(true).catch(() => {});
+    if (response.ok && data.confirmed) {
+      return { ok: true, confirmed: true, previous: data.previous ?? null };
+    }
+    return { ok: false, reason: data.reason || "send" };
   }
 
   function resetDemo() {
@@ -107,14 +114,27 @@ const Auction = (() => {
     emit();
   }
 
-  function start() {
-    refresh().catch(() => emit());
-    if (config.mode === "live") {
+  function watchDemoStorage() {
+    window.addEventListener("storage", (event) => {
+      if (event.key === DEMO_KEY) refresh();
+    });
+  }
+
+  // Without a reachable server (e.g. a plain local static server) the page
+  // falls back to the in-browser demo instead of showing an empty auction.
+  async function start() {
+    if (!live) {
+      watchDemoStorage();
+      return refresh();
+    }
+    try {
+      await refresh();
       window.setInterval(() => refresh().catch(() => {}), POLL_MS);
-    } else {
-      window.addEventListener("storage", (event) => {
-        if (event.key === DEMO_KEY) refresh();
-      });
+    } catch (err) {
+      console.warn("Auction server unavailable, using the in-browser demo.", err);
+      live = false;
+      watchDemoStorage();
+      await refresh();
     }
   }
 
@@ -123,7 +143,9 @@ const Auction = (() => {
     get state() {
       return state;
     },
-    isDemo: config.mode !== "live",
+    get isDemo() {
+      return !live;
+    },
     leading,
     minimumBid,
     isClosed,

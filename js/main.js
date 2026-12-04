@@ -6,6 +6,7 @@ const STRINGS = {
       "בית המדרש החדש של ישיבת תפארת שלמה ברמלה יוצא למכרז. מי שיציע את הסכום הגבוה ביותר יבחר את שמו של בית המדרש.",
     skip: "דילוג לטופס ההצעה",
     "demo.text": "מצב הדגמה: ההצעות והתשלום מדומים, ונשמרים רק בדפדפן הזה.",
+    "test.text": "מצב בדיקה: התשלום מדומה, אבל ההצעות נשמרות במסד הנתונים ומוצגות לכל המבקרים.",
     "demo.reset": "איפוס ההדגמה",
     "brand.name": "ישיבת תפארת שלמה",
     "nav.auction": "המכרז",
@@ -132,6 +133,7 @@ const STRINGS = {
       "The new beit midrash of Yeshivat Tiferet Shlomo in Ramla is open for bids. The highest bidder chooses its name.",
     skip: "Skip to the bid form",
     "demo.text": "Demo mode: bids and payment are simulated and kept only in this browser.",
+    "test.text": "Test mode: payment is simulated, but bids are saved in the database and shown to every visitor.",
     "demo.reset": "Reset demo",
     "brand.name": "Yeshivat Tiferet Shlomo",
     "nav.auction": "Auction",
@@ -407,6 +409,7 @@ function renderAuction() {
   const top = Auction.leading();
   const min = Auction.minimumBid();
   const closed = Auction.isClosed();
+  renderBanner();
 
   document.querySelector("#lead-label").textContent = top
     ? t(closed ? "live.winning" : "live.lead")
@@ -567,19 +570,21 @@ function bidEmail(details, previous, payment) {
   ].join("\n");
 }
 
-async function sendDemoBidEmail(details, previous) {
+// Sent from the browser: the free Web3Forms plan refuses server-side calls.
+async function sendBidEmail(details, previous) {
   if (!cfg.notifyEmail || !cfg.web3formsKey) return false;
+  const tag = Auction.isDemo ? "הדגמה" : "בדיקה";
   const response = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       access_key: cfg.web3formsKey,
-      subject: `[הדגמה] הצעה חדשה במכרז: ${money(details.amount)}`,
+      subject: `[${tag}] הצעה חדשה במכרז: ${money(details.amount)}`,
       from_name: "מכרז בית המדרש · ישיבת תפארת שלמה",
       name: details.fullName,
       email: details.email,
       replyto: details.email,
-      message: bidEmail(details, previous, "תשלום מדומה (הדגמה, לא בוצע חיוב)"),
+      message: bidEmail(details, previous, `תשלום מדומה (${tag}, לא בוצע חיוב)`),
       botcheck: "",
     }),
   });
@@ -613,11 +618,21 @@ form.addEventListener("submit", async (event) => {
   };
 
   const details = bidDetails(amount);
+  const notify = async (previous) => {
+    const sent = await sendBidEmail(details, previous).catch(() => false);
+    if (!sent) showToast(t("err.notify"));
+  };
+
+  if (Auction.isDemo || cfg.payment === "mock") {
+    const paid = await confirmDemoPayment(amount);
+    if (!paid) {
+      restore();
+      return;
+    }
+  }
 
   if (Auction.isDemo) {
-    const paid = await confirmDemoPayment(amount);
     restore();
-    if (!paid) return;
     const previous = Auction.leading();
     const result = Auction.placeDemoBid(amount);
     if (!result.ok) {
@@ -625,14 +640,17 @@ form.addEventListener("submit", async (event) => {
       return;
     }
     showSuccess(amount);
-    const sent = await sendDemoBidEmail(details, previous && previous.amount).catch(() => false);
-    if (!sent) showToast(t("err.notify"));
+    await notify(previous && previous.amount);
     return;
   }
 
   try {
     const result = await Auction.startLiveBid(details);
-    if (!result.ok) {
+    if (result.confirmed) {
+      restore();
+      showSuccess(amount);
+      await notify(result.previous);
+    } else if (!result.ok) {
       showError(failReason(result.reason));
       restore();
     }
@@ -668,13 +686,17 @@ document.querySelector("#again").addEventListener("click", () => {
 
 /* ---------- Page chrome ---------- */
 
-if (Auction.isDemo) {
-  document.querySelector("#demo-banner").hidden = false;
-  document.querySelector("#demo-reset").addEventListener("click", () => {
-    Auction.resetDemo();
-    showToast(t("demo.reset"), 1600);
-  });
+function renderBanner() {
+  const testing = !Auction.isDemo && cfg.payment === "mock";
+  document.querySelector("#demo-banner").hidden = !Auction.isDemo && !testing;
+  document.querySelector("#demo-banner-text").textContent = t(testing ? "test.text" : "demo.text");
+  document.querySelector("#demo-reset").hidden = !Auction.isDemo;
 }
+
+document.querySelector("#demo-reset").addEventListener("click", () => {
+  Auction.resetDemo();
+  showToast(t("demo.reset"), 1600);
+});
 
 document.querySelectorAll(".lang button").forEach((button) => {
   button.addEventListener("click", () => applyLanguage(button.dataset.lang));
