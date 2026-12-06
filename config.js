@@ -4,7 +4,7 @@
 //       "demo" שומר הצעות בדפדפן בלבד. אם השרת לא זמין (למשל בהרצה מקומית), האתר עובר לבד ל־"demo".
 // payment: "mock" מדמה את התשלום ומאשר את ההצעה מיד. להחליף כשיתחבר ספק סליקה.
 globalThis.AUCTION_CONFIG = {
-  startPrice: 650000,
+  startPrice: 550000,
   minIncrement: 25000,
   registrationFee: 100,
   endsAt: "2026-12-25T12:00:00+02:00",

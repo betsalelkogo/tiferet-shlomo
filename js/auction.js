@@ -38,15 +38,6 @@ const Auction = (() => {
     };
   }
 
-  function demoLoad() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(DEMO_KEY));
-      if (saved && Array.isArray(saved.bids)) return { bids: saved.bids, endsAt: Date.parse(config.endsAt) || null };
-    } catch (err) {
-      /* fall through to seed */
-    }
-    return demoSeed();
-  }
 
   function demoSave() {
     try {
@@ -69,7 +60,7 @@ const Auction = (() => {
   }
 
   async function refresh(fresh = false) {
-    state = live ? await liveLoad(fresh) : demoLoad();
+    state = await liveLoad(fresh);
     emit();
   }
 
