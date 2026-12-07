@@ -186,7 +186,7 @@ const STRINGS = {
     "how.s4.bodyTbd": "The closing date will be announced soon. The highest bid at closing wins.",
     "form.title": "Place a bid",
     "form.minLabel": "Current minimum bid:",
-    "form.amount": "Your bid in shekels",
+    "form.amount": "Your bid in US dollars",
     "form.amountInput": "Bid amount",
     "form.quickMin": "Minimum",
     "form.chosenName": "The name you choose for the beit midrash",
@@ -269,6 +269,8 @@ const previewInput = document.querySelector("#preview-name");
 const payDialog = document.querySelector("#pay-dialog");
 const PAID_KEY = "tsh-fee-paid";
 let lang = "he";
+// The bid in shekels; the amount field may show it in dollars.
+let bidAmount = NaN;
 
 function normalizeId(value) {
   return String(value || "").replace(/\D/g, "").padStart(9, "0");
@@ -306,13 +308,34 @@ function showToast(message, ms = 5000) {
   }, ms);
 }
 
-function money(n) {
+function shekels(n) {
   return `₪${Number(n).toLocaleString("en-US")}`;
+}
+
+// English shows dollars at the fixed rate in config. Minimums round up so a
+// donor who types the displayed amount still meets the minimum in shekels.
+function toDollars(n, roundUp) {
+  return roundUp ? Math.ceil(n / cfg.usdRate - 1e-9) : Math.round(n / cfg.usdRate);
+}
+
+function money(n, roundUp = false) {
+  if (lang !== "en") return shekels(n);
+  return `$${toDollars(n, roundUp).toLocaleString("en-US")}`;
+}
+
+function toInputValue(n) {
+  return lang === "en" ? toDollars(n, true) : n;
+}
+
+function fromInputValue() {
+  const value = Number(amountInput.value);
+  if (!amountInput.value || !Number.isFinite(value)) return NaN;
+  return lang === "en" ? Math.ceil(value * cfg.usdRate - 1e-6) : value;
 }
 
 function fill(text, vars = {}) {
   const all = {
-    start: money(cfg.startPrice),
+    start: money(cfg.startPrice, true),
     inc: money(cfg.minIncrement),
     fee: money(cfg.registrationFee),
     ...vars,
@@ -359,6 +382,8 @@ function applyLanguage(next) {
   const url = new URL(window.location.href);
   url.searchParams.set("lang", lang);
   history.replaceState(null, "", url);
+  amountInput.step = lang === "en" ? "100" : "1000";
+  if (Number.isFinite(bidAmount)) amountInput.value = String(toInputValue(bidAmount));
   renderAuction();
   updatePreview();
 }
@@ -399,14 +424,14 @@ function renderQuickAmounts(min) {
       button.type = "button";
       button.dataset.amount = String(amount);
       const strong = document.createElement("strong");
-      strong.textContent = money(amount);
+      strong.textContent = money(amount, true);
       button.append(strong);
       if (i === 0) {
         const small = document.createElement("small");
         small.textContent = t("form.quickMin");
         button.append(small);
       }
-      button.classList.toggle("is-selected", Number(amountInput.value) === amount);
+      button.classList.toggle("is-selected", bidAmount === amount);
       return button;
     }),
   );
@@ -448,9 +473,9 @@ function renderAuction() {
   document.querySelector("#lead-amount").textContent = money(top ? top.amount : cfg.startPrice);
   const countKey = bids.length === 0 ? "live.count.none" : bids.length === 1 ? "live.count.one" : "live.count.many";
   document.querySelector("#lead-sub").textContent = t(countKey, { n: bids.length });
-  document.querySelector("#next-amount").textContent = money(min);
+  document.querySelector("#next-amount").textContent = money(min, true);
   document.querySelector(".live-next").hidden = closed;
-  document.querySelector("#form-min").textContent = money(min);
+  document.querySelector("#form-min").textContent = money(min, true);
   const current = { amount: top ? money(top.amount) : "" };
   document.querySelector("#step-current-title").textContent = t(top ? "how.s1.titleCurrent" : "how.s1.title", current);
   document.querySelector("#step-current-body").textContent = t(top ? "how.s1.bodyCurrent" : "how.s1.body", current);
@@ -459,8 +484,8 @@ function renderAuction() {
     ? t("how.s4.body", { date: formatDate(endsAt) })
     : t("how.s4.bodyTbd");
 
-  amountInput.min = String(min);
-  if (!amountInput.value || Number(amountInput.value) < min) amountInput.placeholder = String(min);
+  amountInput.min = String(toInputValue(min));
+  if (!Number.isFinite(bidAmount) || bidAmount < min) amountInput.placeholder = String(toInputValue(min));
   renderQuickAmounts(min);
   renderHistory(bids);
 
@@ -546,10 +571,10 @@ function validate() {
     if (field) field.classList.add("is-invalid");
     return t(key, vars);
   };
-  const amount = Number(amountInput.value);
+  const amount = bidAmount;
   const min = Auction.minimumBid();
   if (Auction.isClosed()) return t("err.closed");
-  if (!Number.isInteger(amount) || amount < min) return fail(amountInput, "err.amount", { min: money(min) });
+  if (!Number.isInteger(amount) || amount < min) return fail(amountInput, "err.amount", { min: money(min, true) });
   if (chosenInput.value.trim().length < 2) return fail(chosenInput, "err.chosen");
   if (form.fullName.value.trim().length < 2) return fail(form.fullName, "err.required");
   if (form.phone.value.replace(/\D/g, "").length < 9) return fail(form.phone, "err.phone");
@@ -595,8 +620,10 @@ function bidEmail(details, previous, payment) {
   return [
     "הצעה חדשה במכרז על שם בית המדרש",
     "",
-    `סכום ההצעה: ${money(details.amount)}`,
-    `ההצעה המובילה הקודמת: ${previous ? money(previous) : "אין, זו ההצעה הראשונה"}`,
+    `סכום ההצעה: ${shekels(details.amount)}${
+      details.lang === "en" ? ` (המציע הזין בדולרים: $${Number(amountInput.value).toLocaleString("en-US")})` : ""
+    }`,
+    `ההצעה המובילה הקודמת: ${previous ? shekels(previous) : "אין, זו ההצעה הראשונה"}`,
     `השם שנבחר לבית המדרש: ${details.chosenName}`,
     "",
     `שם המציע: ${details.fullName}`,
@@ -616,13 +643,13 @@ async function sendBidEmail(details, previous, feeWaived) {
   const tag = Auction.isDemo ? "הדגמה" : "בדיקה";
   const payment = feeWaived
     ? "לא נגבו הפעם, שולמו כבר בהצעה קודמת של המציע"
-    : `${money(cfg.registrationFee)}, תשלום מדומה (${tag}, לא בוצע חיוב)`;
+    : `${shekels(cfg.registrationFee)}, תשלום מדומה (${tag}, לא בוצע חיוב)`;
   const response = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       access_key: cfg.web3formsKey,
-      subject: `[${tag}] הצעה חדשה במכרז: ${money(details.amount)}`,
+      subject: `[${tag}] הצעה חדשה במכרז: ${shekels(details.amount)}`,
       from_name: "מכרז בית המדרש · ישיבת תפארת שלמה",
       name: details.fullName,
       email: details.email,
@@ -636,7 +663,7 @@ async function sendBidEmail(details, previous, feeWaived) {
 }
 
 function failReason(reason) {
-  if (reason === "outbid") return t("err.outbid", { min: money(Auction.minimumBid()) });
+  if (reason === "outbid") return t("err.outbid", { min: money(Auction.minimumBid(), true) });
   if (reason === "closed") return t("err.closed");
   return t("err.send");
 }
@@ -650,7 +677,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
   showError("");
-  const amount = Number(amountInput.value);
+  const amount = bidAmount;
   const submit = form.querySelector('[type="submit"]');
   const submitLabel = submit.querySelector("span");
   submit.disabled = true;
@@ -709,20 +736,23 @@ form.addEventListener("submit", async (event) => {
 document.querySelector("#quick-amounts").addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
-  amountInput.value = button.dataset.amount;
+  bidAmount = Number(button.dataset.amount);
+  amountInput.value = String(toInputValue(bidAmount));
   document.querySelectorAll("#quick-amounts button").forEach((item) => {
     item.classList.toggle("is-selected", item === button);
   });
 });
 
 amountInput.addEventListener("input", () => {
+  bidAmount = fromInputValue();
   document.querySelectorAll("#quick-amounts button").forEach((item) => {
-    item.classList.toggle("is-selected", Number(item.dataset.amount) === Number(amountInput.value));
+    item.classList.toggle("is-selected", Number(item.dataset.amount) === bidAmount);
   });
 });
 
 document.querySelector("#again").addEventListener("click", () => {
   amountInput.value = "";
+  bidAmount = NaN;
   form.terms.checked = false;
   success.hidden = true;
   form.hidden = false;
