@@ -1,5 +1,16 @@
 import { ensureSchema } from "./_db.js";
-import { confirmBid, feeAlreadyPaid, insertPending, isClosed, leadingAmount, minimumAfter, readBid, rules } from "./_auction.js";
+import { createPaymentPage } from "./_hyp.js";
+import {
+  confirmBid,
+  feeAlreadyPaid,
+  insertPending,
+  isClosed,
+  leadingAmount,
+  minimumAfter,
+  paymentOrder,
+  readBid,
+  rules,
+} from "./_auction.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -32,8 +43,16 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, confirmed: true, amount: bid.amount, previous: result.previous });
     }
 
-    // A real payment provider plugs in here: create a payment page for this
-    // bid, return its URL, and call confirmBid() from the provider's callback.
+    if (rules.payment === "hyp") {
+      const paymentUrl = await createPaymentPage({
+        order: paymentOrder(id),
+        amount: rules.registrationFee,
+        lang: bid.lang,
+        bid,
+      });
+      return res.status(200).json({ ok: true, paymentUrl });
+    }
+
     return res.status(501).json({ reason: "payment-not-configured" });
   } catch (error) {
     console.error("bid failed", error);

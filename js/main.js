@@ -126,6 +126,9 @@ const STRINGS = {
     "err.closed": "המכרז כבר הסתיים.",
     "err.send": "לא הצלחנו להעביר אתכם לתשלום. נסו שוב בעוד רגע, או התקשרו לישיבה.",
     "err.notify": "ההצעה נרשמה, אבל המייל לישיבה לא נשלח. כדאי לעדכן את איתם בטלפון.",
+    "err.payment": "התשלום לא הושלם, ולכן ההצעה לא נרשמה. אפשר לנסות שוב.",
+    "err.paidOutbid":
+      "בזמן התשלום הוגשה הצעה גבוהה יותר, ולכן ההצעה שלכם לא נרשמה. דמי הרישום שולמו, ואפשר להגיש הצעה חדשה בלי לשלם שוב. ההצעה המינימלית עכשיו היא {min}.",
   },
   en: {
     dir: "ltr",
@@ -254,6 +257,9 @@ const STRINGS = {
     "err.closed": "The auction has already closed.",
     "err.send": "We could not take you to payment. Please try again in a moment, or call the yeshiva.",
     "err.notify": "Your bid is in, but the email to the yeshiva did not go through. Please let Eitam know by phone.",
+    "err.payment": "The payment was not completed, so the bid was not recorded. You can try again.",
+    "err.paidOutbid":
+      "A higher bid came in while you were paying, so your bid was not recorded. Your fee is paid, and you can place a new bid without paying again. The minimum is now {min}.",
   },
 };
 
@@ -268,6 +274,7 @@ const chosenInput = document.querySelector("#chosenName");
 const previewInput = document.querySelector("#preview-name");
 const payDialog = document.querySelector("#pay-dialog");
 const PAID_KEY = "tsh-fee-paid";
+const PENDING_KEY = "tsh-pending-bid";
 let lang = "he";
 // The bid in shekels; the amount field may show it in dollars.
 let bidAmount = NaN;
@@ -608,6 +615,7 @@ function bidDetails(amount) {
     email: form.email.value.trim(),
     nationalId: form.nationalId.value.trim(),
     lang,
+    typedAmount: amountInput.value,
   };
 }
 
@@ -621,9 +629,11 @@ function bidEmail(details, previous, payment) {
     "הצעה חדשה במכרז על שם בית המדרש",
     "",
     `סכום ההצעה: ${shekels(details.amount)}${
-      details.lang === "en" ? ` (המציע הזין בדולרים: $${Number(amountInput.value).toLocaleString("en-US")})` : ""
+      details.lang === "en" ? ` (המציע הזין בדולרים: $${Number(details.typedAmount).toLocaleString("en-US")})` : ""
     }`,
-    `ההצעה המובילה הקודמת: ${previous ? shekels(previous) : "אין, זו ההצעה הראשונה"}`,
+    `ההצעה המובילה הקודמת: ${
+      previous === undefined ? "לא ידוע" : previous ? shekels(previous) : "אין, זו ההצעה הראשונה"
+    }`,
     `השם שנבחר לבית המדרש: ${details.chosenName}`,
     "",
     `שם המציע: ${details.fullName}`,
@@ -640,16 +650,17 @@ function bidEmail(details, previous, payment) {
 // Sent from the browser: the free Web3Forms plan refuses server-side calls.
 async function sendBidEmail(details, previous, feeWaived) {
   if (!cfg.notifyEmail || !cfg.web3formsKey) return false;
+  const simulated = Auction.isDemo || cfg.payment === "mock";
   const tag = Auction.isDemo ? "הדגמה" : "בדיקה";
-  const payment = feeWaived
-    ? "לא נגבו הפעם, שולמו כבר בהצעה קודמת של המציע"
-    : `${shekels(cfg.registrationFee)}, תשלום מדומה (${tag}, לא בוצע חיוב)`;
+  let payment = `${shekels(cfg.registrationFee)}, תשלום מדומה (${tag}, לא בוצע חיוב)`;
+  if (!simulated) payment = `${shekels(cfg.registrationFee)}, שולמו בכרטיס אשראי דרך Hyp`;
+  if (feeWaived) payment = "לא נגבו הפעם, שולמו כבר בהצעה קודמת של המציע";
   const response = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({
       access_key: cfg.web3formsKey,
-      subject: `[${tag}] הצעה חדשה במכרז: ${shekels(details.amount)}`,
+      subject: `${simulated ? `[${tag}] ` : ""}הצעה חדשה במכרז: ${shekels(details.amount)}`,
       from_name: "מכרז בית המדרש · ישיבת תפארת שלמה",
       name: details.fullName,
       email: details.email,
@@ -717,7 +728,9 @@ form.addEventListener("submit", async (event) => {
   }
 
   try {
+    savePendingBid(details);
     const result = await Auction.startLiveBid(details);
+    if (!result.redirecting) takePendingBid();
     if (result.confirmed) {
       rememberFeePaid(details.nationalId);
       restore();
@@ -728,10 +741,68 @@ form.addEventListener("submit", async (event) => {
       restore();
     }
   } catch (err) {
+    takePendingBid();
     showError(t("err.send"));
     restore();
   }
 });
+
+/* ---------- Return from the Hyp payment page ---------- */
+
+// The form is gone after the redirect to the payment page, so its details wait
+// in this tab's sessionStorage for the email and for refilling the form.
+function savePendingBid(details) {
+  try {
+    sessionStorage.setItem(PENDING_KEY, JSON.stringify(details));
+  } catch (err) {
+    /* private mode */
+  }
+}
+
+function takePendingBid() {
+  try {
+    const details = JSON.parse(sessionStorage.getItem(PENDING_KEY));
+    sessionStorage.removeItem(PENDING_KEY);
+    return details;
+  } catch (err) {
+    return null;
+  }
+}
+
+async function handlePaymentReturn() {
+  const outcome = params.get("payment");
+  if (!outcome) return;
+  const url = new URL(window.location.href);
+  ["payment", "amount", "previous"].forEach((key) => url.searchParams.delete(key));
+  history.replaceState(null, "", url);
+
+  const details = takePendingBid();
+  if (details) {
+    chosenInput.value = details.chosenName;
+    previewInput.value = details.chosenName;
+    form.fullName.value = details.fullName;
+    form.phone.value = details.phone;
+    form.email.value = details.email;
+    form.nationalId.value = details.nationalId;
+    updatePreview();
+    if (outcome !== "failed") rememberFeePaid(details.nationalId);
+  }
+  renderSubmit();
+
+  if (outcome === "success") {
+    const amount = Number(params.get("amount")) || (details && details.amount);
+    showSuccess(amount);
+    if (details) {
+      const previous = params.has("previous") ? Number(params.get("previous")) || null : undefined;
+      const sent = await sendBidEmail(details, previous, false).catch(() => false);
+      if (!sent) showToast(t("err.notify"));
+    }
+    return;
+  }
+  const messages = { outbid: "err.paidOutbid", closed: "err.closed" };
+  showError(t(messages[outcome] || "err.payment", { min: money(Auction.minimumBid(), true) }));
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 document.querySelector("#quick-amounts").addEventListener("click", (event) => {
   const button = event.target.closest("button");
@@ -792,7 +863,9 @@ syncHeroVideo();
 
 SignPreview.mount(document.querySelector("#sign-canvas"), document.querySelector("#sign-close"));
 Auction.subscribe(renderAuction);
-Auction.start();
+Auction.start()
+  .catch(() => {})
+  .then(handlePaymentReturn);
 window.setInterval(tick, 1000);
 
 const params = new URLSearchParams(window.location.search);

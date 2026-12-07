@@ -1,4 +1,5 @@
 import "../config.js";
+import { verifyPayment } from "./_hyp.js";
 import { query, transaction } from "./_db.js";
 
 const config = globalThis.AUCTION_CONFIG;
@@ -6,6 +7,7 @@ const config = globalThis.AUCTION_CONFIG;
 export const rules = {
   startPrice: config.startPrice,
   minIncrement: config.minIncrement,
+  registrationFee: config.registrationFee,
   endsAt: Date.parse(config.endsAt),
   payment: config.payment,
 };
@@ -121,4 +123,36 @@ export async function confirmBid(id, paymentRef) {
   );
   const top = await leadingAmount();
   return { ok: false, reason: isClosed() ? "closed" : "outbid", min: minimumAfter(top) };
+}
+
+export function paymentOrder(id) {
+  return `bid-${id}`;
+}
+
+async function bidStatus(id) {
+  const [row] = await query("select amount, lang, status from bids where id = $1::bigint", [id]);
+  return row || null;
+}
+
+// Settles a bid from the Hyp payment redirect. Safe to call more than once for
+// the same bid (a refreshed return page). Returns the outcome for the donor:
+// success, outbid, closed or failed.
+export async function settlePayment(rawQuery) {
+  const params = new URLSearchParams(rawQuery);
+  const id = /^bid-(\d+)$/.exec(params.get("Order") || "")?.[1];
+  if (!id) return { payment: "failed" };
+  const bid = await bidStatus(id);
+  if (!bid) return { payment: "failed" };
+  const base = { lang: bid.lang, amount: Number(bid.amount) };
+  if (bid.status === "confirmed") return { ...base, payment: "success" };
+  if (bid.status === "rejected") return { ...base, payment: isClosed() ? "closed" : "outbid" };
+
+  const charged = params.get("CCode") === "0" && Number(params.get("Amount")) === rules.registrationFee;
+  if (!charged || !(await verifyPayment(rawQuery))) return { ...base, payment: "failed" };
+
+  const result = await confirmBid(id, `hyp:${params.get("Id")}`);
+  if (result.ok) return { ...base, payment: "success", previous: result.previous ?? "" };
+  const after = await bidStatus(id);
+  if (after && after.status === "confirmed") return { ...base, payment: "success" };
+  return { ...base, payment: result.reason };
 }
