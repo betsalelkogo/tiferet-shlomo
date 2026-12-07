@@ -273,7 +273,7 @@ const amountInput = document.querySelector("#amount");
 const chosenInput = document.querySelector("#chosenName");
 const previewInput = document.querySelector("#preview-name");
 const payDialog = document.querySelector("#pay-dialog");
-const PAID_KEY = "tsh-fee-paid";
+const PAID_KEY = `tsh-fee-paid-${cfg.payment}`;
 const PENDING_KEY = "tsh-pending-bid";
 let lang = "he";
 // The bid in shekels; the amount field may show it in dollars.

@@ -46,6 +46,10 @@ export async function createPaymentPage({ order, amount, lang, bid }) {
     UTF8out: "True",
   });
   const signed = await call(query);
+  if (signed.startsWith("<")) {
+    const text = signed.replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<[^>]+>/g, " ");
+    throw new Error(`Hyp returned an error page: ${text.replace(/[^\x20-\x7e]+/g, " ").replace(/\s+/g, " ").trim()}`);
+  }
   const result = new URLSearchParams(signed);
   if (!result.get("signature")) throw new Error(`Hyp signing failed: CCode=${result.get("CCode")}`);
   return `${BASE_URL}?${signed}`;

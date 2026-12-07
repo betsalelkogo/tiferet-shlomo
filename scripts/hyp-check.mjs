@@ -7,6 +7,10 @@ import { createPaymentPage } from "../api/_hyp.js";
 for (const name of ["HYP_TERMINAL", "HYP_API_KEY", "HYP_PASSP"]) {
   console.log(`${process.env[name] ? "✓" : "✗"} ${name}`);
 }
+const terminal = process.env.HYP_TERMINAL || "";
+if (terminal && !/^\d{10}$/.test(terminal)) {
+  console.log(`✗ HYP_TERMINAL has ${terminal.length} characters; a Hyp Pay terminal (Masof) is 10 digits, e.g. 0010345518`);
+}
 
 try {
   await createPaymentPage({

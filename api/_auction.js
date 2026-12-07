@@ -75,16 +75,18 @@ export function readBid(body) {
   return { ...bid, nationalId: bid.nationalId.replace(/\D/g, "").padStart(9, "0") };
 }
 
-// A bidder pays the registration fee once; any earlier bid with a payment
-// reference (confirmed or outbid after paying) covers later bids.
+// A bidder pays the registration fee once; an earlier bid paid through the
+// current payment method (confirmed or outbid after paying) covers later bids.
+// With real payments, simulated "mock" payments from testing never count.
 export async function feeAlreadyPaid(nationalId) {
+  const paidRef = rules.payment === "mock" ? "%" : `${rules.payment}:%`;
   const [row] = await query(
     `select exists (
        select 1 from bids
-       where payment_ref is not null
+       where payment_ref like $2
          and lpad(regexp_replace(national_id, '[^0-9]', '', 'g'), 9, '0') = $1
      ) as paid`,
-    [nationalId],
+    [nationalId, paidRef],
   );
   return Boolean(row && row.paid);
 }
