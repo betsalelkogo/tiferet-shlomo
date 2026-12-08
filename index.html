@@ -18,7 +18,7 @@
     />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
-  <body>
+  <body class="is-loading">
     <a class="skip" href="#bid" data-i18n="skip">דילוג לטופס ההצעה</a>
 
     <div class="demo-banner" id="demo-banner" hidden>
@@ -77,13 +77,14 @@
             </div>
           </div>
 
-          <div class="live-panel" aria-live="polite">
-            <p class="live-label" id="lead-label" data-i18n="live.lead">ההצעה המובילה</p>
-            <p class="live-amount" id="lead-amount">—</p>
-            <p class="live-sub" id="lead-sub"></p>
+          <div class="live-panel" aria-live="polite" aria-busy="true">
+            <div class="loading-bar" aria-hidden="true"><span></span></div>
+            <p class="live-label data-value" id="lead-label" data-i18n="live.lead">ההצעה המובילה</p>
+            <p class="live-amount data-value" id="lead-amount">—</p>
+            <p class="live-sub data-value" id="lead-sub"></p>
             <div class="live-next">
               <span data-i18n="live.next">ההצעה הבאה, לפחות</span>
-              <strong id="next-amount">—</strong>
+              <strong class="data-value" id="next-amount">—</strong>
             </div>
             <div class="countdown" id="countdown">
               <p class="countdown-label" id="countdown-label" data-i18n="live.ends">עד סוף המכרז</p>
@@ -129,8 +130,8 @@
           <h2 data-i18n="how.title">איך זה עובד</h2>
           <ol class="steps">
             <li>
-              <strong id="step-current-title">מחיר הפתיחה ₪650,000</strong>
-              <p id="step-current-body">המכרז נפתח בתרומה של ₪650,000.</p>
+              <strong class="data-value" id="step-current-title">מחיר הפתיחה</strong>
+              <p class="data-value" id="step-current-body">המכרז נפתח בתרומה.</p>
             </li>
             <li>
               <strong data-i18n="how.s2.title">כל הצעה גבוהה לפחות ב־{inc}</strong>
@@ -151,10 +152,11 @@
       <section class="bid" id="bid">
         <div class="bid-grid">
           <div class="card form-card">
+            <div class="loading-bar" aria-hidden="true"><span></span></div>
             <h2 data-i18n="form.title">הגשת הצעה</h2>
             <p class="card-lede">
               <span data-i18n="form.minLabel">ההצעה המינימלית כרגע:</span>
-              <strong id="form-min">—</strong>
+              <strong class="data-value" id="form-min">—</strong>
             </p>
 
             <form id="bid-form" novalidate>
@@ -234,7 +236,7 @@
             <div class="card history-card">
               <h2 data-i18n="history.title">ההצעות עד כה</h2>
               <ol class="history" id="history"></ol>
-              <p class="fine" id="history-empty" data-i18n="history.empty" hidden>עדיין אין הצעות. ההצעה הראשונה מתחילה ב־{start}.</p>
+              <p class="fine data-value" id="history-empty" data-i18n="history.empty" hidden>עדיין אין הצעות. ההצעה הראשונה מתחילה ב־{start}.</p>
             </div>
 
             <div class="quote-card">

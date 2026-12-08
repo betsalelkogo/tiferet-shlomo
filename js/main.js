@@ -325,6 +325,8 @@ const payDialog = document.querySelector("#pay-dialog");
 const PAID_KEY = `tsh-fee-paid-${cfg.payment}`;
 const PENDING_KEY = "tsh-pending-bid";
 let lang = "he";
+// False until the first auction state arrives; until then the amounts show placeholders.
+let loaded = false;
 // The bid in shekels; the amount field may show it in dollars.
 let bidAmount = NaN;
 
@@ -541,7 +543,8 @@ function renderAuction() {
     : t("how.s4.bodyTbd");
 
   amountInput.min = String(toInputValue(min));
-  if (!Number.isFinite(bidAmount) || bidAmount < min) amountInput.placeholder = String(toInputValue(min));
+  if (!loaded) amountInput.placeholder = "";
+  else if (!Number.isFinite(bidAmount) || bidAmount < min) amountInput.placeholder = String(toInputValue(min));
   renderQuickAmounts(min);
   renderHistory(bids);
 
@@ -911,9 +914,17 @@ reduceMotion.addEventListener("change", syncHeroVideo);
 syncHeroVideo();
 
 SignPreview.mount(document.querySelector("#sign-canvas"), document.querySelector("#sign-close"));
+function markLoaded() {
+  loaded = true;
+  document.body.classList.remove("is-loading");
+  document.querySelector(".live-panel").removeAttribute("aria-busy");
+  renderAuction();
+}
+
 Auction.subscribe(renderAuction);
 Auction.start()
   .catch(() => {})
+  .then(markLoaded)
   .then(handlePaymentReturn);
 window.setInterval(tick, 1000);
 
