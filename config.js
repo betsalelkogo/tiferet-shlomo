@@ -10,13 +10,13 @@
 globalThis.AUCTION_CONFIG = {
   startPrice: 550000,
   minIncrement: 25000,
-  registrationFee: 100,
+  registrationFee: 1,
   // שער קבוע לתצוגה באנגלית: כמה שקלים שווה דולר אחד. המכרז עצמו מתנהל בשקלים.
   usdRate: 3.6,
   endsAt: "2026-12-25T12:00:00+02:00",
   mode: "live",
   payment: "cardcom",
-  donationReceipt: false,
+  donationReceipt: true,
   // לכאן נשלחים פרטי המציע וההצעה אחרי אישור התשלום.
   notifyEmail: "Minhalan.tsh@gmail.com",
   // מפתח Web3Forms של המייל הזה. נשלח מהדפדפן, כי המסלול החינמי חוסם שליחה מהשרת.
