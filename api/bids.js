@@ -1,5 +1,5 @@
+import { createPaymentPage } from "./_cardcom.js";
 import { ensureSchema } from "./_db.js";
-import { createPaymentPage } from "./_hyp.js";
 import {
   confirmBid,
   feeAlreadyPaid,
@@ -10,7 +10,15 @@ import {
   paymentOrder,
   readBid,
   rules,
+  savePaymentTx,
 } from "./_auction.js";
+
+// SITE_URL pins the return addresses in production; otherwise they follow the request.
+function siteUrl(req) {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
+  const proto = req.headers["x-forwarded-proto"] || "https";
+  return `${proto}://${req.headers["x-forwarded-host"] || req.headers.host}`;
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -43,14 +51,19 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, confirmed: true, amount: bid.amount, previous: result.previous });
     }
 
-    if (rules.payment === "hyp") {
-      const paymentUrl = await createPaymentPage({
+    if (rules.payment === "cardcom") {
+      const site = siteUrl(req);
+      const page = await createPaymentPage({
         order: paymentOrder(id),
         amount: rules.registrationFee,
         lang: bid.lang,
         bid,
+        returnUrl: `${site}/api/payment-return?bid=${id}`,
+        webhookUrl: `${site}/api/payment-notify`,
+        receipt: rules.donationReceipt,
       });
-      return res.status(200).json({ ok: true, paymentUrl });
+      await savePaymentTx(id, page.lowProfileId);
+      return res.status(200).json({ ok: true, paymentUrl: page.url });
     }
 
     return res.status(501).json({ reason: "payment-not-configured" });

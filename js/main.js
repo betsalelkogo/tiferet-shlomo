@@ -13,6 +13,7 @@ const STRINGS = {
     "nav.preview": "ההדמיה",
     "nav.bid": "הגשת הצעה",
     "nav.about": "על הישיבה",
+    "nav.amuta": "פרטי העמותה",
     "nav.site": "לאתר הישיבה",
     "hero.kicker": "מכרז על שם בית המדרש החדש",
     "hero.title": "בית המדרש ייקרא על שמכם",
@@ -84,6 +85,7 @@ const STRINGS = {
     quote:
       "הישיבה נקראת על שם הרב שלמה מן ההר זצ״ל, דמות של שקידה בתורה ושל חיבור לתקומת עם ישראל בארצו.",
     "side.contact": "שאלות על המכרז: איתם, 050-4260141",
+    "side.amuta": "התרומה מוכרת לפי סעיף 46, וגם בארה״ב. למסמכי העמותה",
     "pay.title": "תשלום דמי רישום",
     "pay.amount": "{fee} עבור הצעה על סך {amount}",
     "pay.demo":
@@ -113,8 +115,29 @@ const STRINGS = {
       "הישיבה מגדלת תלמידים צעירים ללימוד תורה בגדלות, באהבה ובמסירות, מתוך הכרה בערך הלאומיות על פי דרכו של מרן הרב קוק זצ״ל. לצד זה יש לימודי חול רציניים וחיי חברה עשירים.",
     "about.p3": "אפשר לקרוא עוד, לשמוע ולראות מהנעשה בישיבה באתר הראשי.",
     "about.cta": "לאתר הישיבה",
+    "amuta.title": "פרטי העמותה",
+    "amuta.p1":
+      "התרומות לישיבה מתקבלות דרך עמותת בני חורין - נריה (ע״ר), מספר עמותה 580358281, הרשומה ברשם העמותות משנת 2000.",
+    "amuta.s46": "התרומות לעמותה מוכרות לזיכוי ממס לפי סעיף 46 לפקודת מס הכנסה. האישור בתוקף עד 31.12.2027.",
+    "amuta.us":
+      "תורמים מארה״ב יכולים לתרום דרך Central Fund of Israel (CFI), ארגון אמריקאי בעל מעמד \u2066501(c)(3)\u2069, ולקבל קבלה המוכרת למס בארה״ב. לפרטים: איתם, 050-4260141.",
+    "amuta.guidestarText":
+      "הדיווחים הכספיים ופרטי הפעילות של העמותה פתוחים לציבור בגיידסטאר, אתר התאגידים של משרד המשפטים.",
+    "amuta.guidestar": "לדף העמותה בגיידסטאר",
+    "docs.registration": "תעודת רישום עמותה",
+    "docs.registrationNote": "רשם העמותות, 27.03.2000",
+    "docs.proper": "אישור ניהול תקין",
+    "docs.properNote": "רשות התאגידים, לשנים 2026 ו־2027",
+    "docs.books": "אישור ניהול ספרים וניכוי מס",
+    "docs.booksNote": "רשות המסים, בתוקף עד 31.03.2027",
+    "docs.s46": "אישור לפי סעיף 46",
+    "docs.s46Note": "רשות המסים, בתוקף עד 31.12.2027",
+    "docs.cfi": "Central Fund of Israel (ארה״ב)",
+    "docs.cfiNote": "\u2066501(c)(3), EIN 13-2992985\u2069",
+    "docs.view": "צפייה",
     "footer.rosh": "ראש הישיבה, הרב יאיר: 052-7985789",
     "footer.admin": "מנהל אדמיניסטרטיבי, איתם: 050-4260141",
+    "footer.amuta": "עמותת בני חורין - נריה (ע״ר), מספר עמותה 580358281",
     "err.required": "נא למלא את כל שדות החובה.",
     "err.phone": "נא להשאיר מספר טלפון שאפשר לחזור אליו.",
     "err.email": "כתובת האימייל לא תקינה.",
@@ -144,6 +167,7 @@ const STRINGS = {
     "nav.preview": "Preview",
     "nav.bid": "Place a bid",
     "nav.about": "The yeshiva",
+    "nav.amuta": "The nonprofit",
     "nav.site": "Yeshiva website",
     "hero.kicker": "Naming auction for the new beit midrash",
     "hero.title": "The beit midrash will carry your name",
@@ -215,6 +239,7 @@ const STRINGS = {
     quote:
       "The yeshiva is named for Rabbi Shlomo Min HaHar zt\"l, a model of diligence in Torah and of devotion to the renewal of the Jewish people in their land.",
     "side.contact": "Questions about the auction: Eitam, 050-4260141",
+    "side.amuta": "Tax-deductible in Israel and the US. See the nonprofit's documents",
     "pay.title": "Registration fee",
     "pay.amount": "{fee} for a bid of {amount}",
     "pay.demo":
@@ -244,8 +269,30 @@ const STRINGS = {
       "The yeshiva raises young students toward serious Torah study, with love and devotion, and with a bond to Jewish national life in the path of Rabbi Kook. Alongside that are serious general studies and a full social life.",
     "about.p3": "More of what is happening at the yeshiva is on the main website.",
     "about.cta": "Yeshiva website",
+    "amuta.title": "The nonprofit",
+    "amuta.p1":
+      "Gifts to the yeshiva are received through Amutat Bnei Chorin – Neria, registered nonprofit no. 580358281, on the Israeli Registrar of Nonprofits since 2000.",
+    "amuta.s46":
+      "Gifts to the nonprofit qualify for an Israeli tax credit under Section 46 of the Income Tax Ordinance. The approval is valid until 31 December 2027.",
+    "amuta.us":
+      "Donors in the US can give through the Central Fund of Israel (CFI), a US 501(c)(3) public charity, and receive a US tax-deductible receipt. For details, call Eitam at 050-4260141.",
+    "amuta.guidestarText":
+      "The nonprofit's financial reports and activity are public on GuideStar Israel, the Ministry of Justice's registry of nonprofits.",
+    "amuta.guidestar": "View on GuideStar Israel",
+    "docs.registration": "Certificate of registration",
+    "docs.registrationNote": "Registrar of Nonprofits, 27 March 2000",
+    "docs.proper": "Certificate of proper management",
+    "docs.properNote": "Israeli Corporations Authority, for 2026 and 2027",
+    "docs.books": "Bookkeeping and tax withholding approval",
+    "docs.booksNote": "Israel Tax Authority, valid until 31 March 2027",
+    "docs.s46": "Section 46 approval",
+    "docs.s46Note": "Israel Tax Authority, valid until 31 December 2027",
+    "docs.cfi": "Central Fund of Israel (US)",
+    "docs.cfiNote": "501(c)(3), EIN 13-2992985",
+    "docs.view": "View",
     "footer.rosh": "Rosh yeshiva, Rabbi Yair: 052-7985789",
     "footer.admin": "Administrator, Eitam: 050-4260141",
+    "footer.amuta": "Amutat Bnei Chorin – Neria, registered nonprofit no. 580358281",
     "err.required": "Please fill in every required field.",
     "err.phone": "Please leave a phone number we can use to reach you.",
     "err.email": "That email address does not look right.",
@@ -653,7 +700,7 @@ async function sendBidEmail(details, previous, feeWaived) {
   const simulated = Auction.isDemo || cfg.payment === "mock";
   const tag = Auction.isDemo ? "הדגמה" : "בדיקה";
   let payment = `${shekels(cfg.registrationFee)}, תשלום מדומה (${tag}, לא בוצע חיוב)`;
-  if (!simulated) payment = `${shekels(cfg.registrationFee)}, שולמו בכרטיס אשראי דרך Hyp`;
+  if (!simulated) payment = `${shekels(cfg.registrationFee)}, שולמו בכרטיס אשראי דרך קארדקום`;
   if (feeWaived) payment = "לא נגבו הפעם, שולמו כבר בהצעה קודמת של המציע";
   const response = await fetch("https://api.web3forms.com/submit", {
     method: "POST",
@@ -747,7 +794,7 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-/* ---------- Return from the Hyp payment page ---------- */
+/* ---------- Return from the Cardcom payment page ---------- */
 
 // The form is gone after the redirect to the payment page, so its details wait
 // in this tab's sessionStorage for the email and for refilling the form.

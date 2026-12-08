@@ -61,6 +61,7 @@ export function ensureSchema() {
       )`,
     ],
     ["create index if not exists bids_confirmed_amount on bids (amount desc) where status = 'confirmed'"],
+    ["alter table bids add column if not exists payment_tx text"],
   ]).catch((error) => {
     schemaReady = undefined;
     throw error;

@@ -1,5 +1,5 @@
 import "../config.js";
-import { verifyPayment } from "./_hyp.js";
+import { paymentResult } from "./_cardcom.js";
 import { query, transaction } from "./_db.js";
 
 const config = globalThis.AUCTION_CONFIG;
@@ -8,6 +8,7 @@ export const rules = {
   startPrice: config.startPrice,
   minIncrement: config.minIncrement,
   registrationFee: config.registrationFee,
+  donationReceipt: Boolean(config.donationReceipt),
   endsAt: Date.parse(config.endsAt),
   payment: config.payment,
 };
@@ -131,28 +132,35 @@ export function paymentOrder(id) {
   return `bid-${id}`;
 }
 
+export function bidIdFromOrder(order) {
+  return /^bid-(\d+)$/.exec(String(order || ""))?.[1] || null;
+}
+
+export async function savePaymentTx(id, txId) {
+  await query("update bids set payment_tx = $2 where id = $1::bigint", [id, txId]);
+}
+
 async function bidStatus(id) {
-  const [row] = await query("select amount, lang, status from bids where id = $1::bigint", [id]);
+  const [row] = await query("select amount, lang, status, payment_tx from bids where id = $1::bigint", [id]);
   return row || null;
 }
 
-// Settles a bid from the Hyp payment redirect. Safe to call more than once for
-// the same bid (a refreshed return page). Returns the outcome for the donor:
-// success, outbid, closed or failed.
-export async function settlePayment(rawQuery) {
-  const params = new URLSearchParams(rawQuery);
-  const id = /^bid-(\d+)$/.exec(params.get("Order") || "")?.[1];
-  if (!id) return { payment: "failed" };
+// Settles a bid that went to the Cardcom page. Called from the donor's return
+// and from Cardcom's webhook, possibly both at once or more than once.
+// Returns the outcome for the donor: success, outbid, closed or failed.
+export async function settlePayment(id) {
+  if (!/^\d+$/.test(String(id || ""))) return { payment: "failed" };
   const bid = await bidStatus(id);
-  if (!bid) return { payment: "failed" };
+  if (!bid || !bid.payment_tx) return { payment: "failed" };
   const base = { lang: bid.lang, amount: Number(bid.amount) };
   if (bid.status === "confirmed") return { ...base, payment: "success" };
   if (bid.status === "rejected") return { ...base, payment: isClosed() ? "closed" : "outbid" };
 
-  const charged = params.get("CCode") === "0" && Number(params.get("Amount")) === rules.registrationFee;
-  if (!charged || !(await verifyPayment(rawQuery))) return { ...base, payment: "failed" };
+  const status = await paymentResult(bid.payment_tx);
+  const valid = status.paid && status.order === paymentOrder(id) && status.amount === rules.registrationFee;
+  if (!valid) return { ...base, payment: "failed" };
 
-  const result = await confirmBid(id, `hyp:${params.get("Id")}`);
+  const result = await confirmBid(id, `cardcom:${status.transactionId || bid.payment_tx}`);
   if (result.ok) return { ...base, payment: "success", previous: result.previous ?? "" };
   const after = await bidStatus(id);
   if (after && after.status === "confirmed") return { ...base, payment: "success" };
