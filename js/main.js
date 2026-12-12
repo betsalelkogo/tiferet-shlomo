@@ -85,7 +85,7 @@ const STRINGS = {
     "history.top": "מובילה",
     quote:
       "הישיבה נקראת על שם הרב שלמה מן ההר זצ״ל, דמות של שקידה בתורה ושל חיבור לתקומת עם ישראל בארצו.",
-    "side.contact": "שאלות על המכרז: איתם, 050-4260141",
+    "side.contact": "שאלות על המכרז: איתם גואלמן, מנהל הישיבה, 050-4260141",
     "side.amuta": "התרומה מוכרת לפי סעיף 46, וגם בארה״ב. למסמכי העמותה",
     "pay.title": "תשלום דמי רישום",
     "pay.amount": "{fee} עבור הצעה על סך {amount}",
@@ -121,7 +121,7 @@ const STRINGS = {
       "התרומות לישיבה מתקבלות דרך עמותת בני חורין - נריה (ע״ר), מספר עמותה 580358281, הרשומה ברשם העמותות משנת 2000.",
     "amuta.s46": "התרומות לעמותה מוכרות לזיכוי ממס לפי סעיף 46 לפקודת מס הכנסה. האישור בתוקף עד 31.12.2027.",
     "amuta.us":
-      "תורמים מארה״ב יכולים לתרום דרך Central Fund of Israel (CFI), ארגון אמריקאי בעל מעמד \u2066501(c)(3)\u2069, ולקבל קבלה המוכרת למס בארה״ב. לפרטים: איתם, 050-4260141.",
+      "תורמים מארה״ב יכולים לתרום דרך Central Fund of Israel (CFI), ארגון אמריקאי בעל מעמד \u2066501(c)(3)\u2069, ולקבל קבלה המוכרת למס בארה״ב. לפרטים: איתם גואלמן, מנהל הישיבה, 050-4260141.",
     "amuta.guidestarText":
       "הדיווחים הכספיים ופרטי הפעילות של העמותה פתוחים לציבור בגיידסטאר, אתר התאגידים של משרד המשפטים.",
     "amuta.guidestar": "לדף העמותה בגיידסטאר",
@@ -136,8 +136,8 @@ const STRINGS = {
     "docs.cfi": "Central Fund of Israel (ארה״ב)",
     "docs.cfiNote": "\u2066501(c)(3), EIN 13-2992985\u2069",
     "docs.view": "צפייה",
-    "footer.rosh": "ראש הישיבה, הרב יאיר: 052-7985789",
-    "footer.admin": "מנהל אדמיניסטרטיבי, איתם: 050-4260141",
+    "footer.rosh": "הרב יאיר, ראש הישיבה: 052-7985789",
+    "footer.admin": "איתם גואלמן, מנהל הישיבה: 050-4260141",
     "footer.amuta": "עמותת בני חורין - נריה (ע״ר), מספר עמותה 580358281",
     "err.required": "נא למלא את כל שדות החובה.",
     "err.phone": "נא להשאיר מספר טלפון שאפשר לחזור אליו.",
@@ -149,7 +149,7 @@ const STRINGS = {
     "err.outbid": "בינתיים הוגשה הצעה גבוהה יותר. ההצעה המינימלית עכשיו היא {min}.",
     "err.closed": "המכרז כבר הסתיים.",
     "err.send": "לא הצלחנו להעביר אתכם לתשלום. נסו שוב בעוד רגע, או התקשרו לישיבה.",
-    "err.notify": "ההצעה נרשמה, אבל המייל לישיבה לא נשלח. כדאי לעדכן את איתם בטלפון.",
+    "err.notify": "ההצעה נרשמה, אבל המייל לישיבה לא נשלח. כדאי לעדכן את איתם גואלמן, מנהל הישיבה, בטלפון 050-4260141.",
     "err.payment": "התשלום לא הושלם, ולכן ההצעה לא נרשמה. אפשר לנסות שוב.",
     "err.paidOutbid":
       "בזמן התשלום הוגשה הצעה גבוהה יותר, ולכן ההצעה שלכם לא נרשמה. דמי הרישום שולמו, ואפשר להגיש הצעה חדשה בלי לשלם שוב. ההצעה המינימלית עכשיו היא {min}.",
@@ -240,7 +240,7 @@ const STRINGS = {
     "history.top": "Leading",
     quote:
       "The yeshiva is named for Rabbi Shlomo Min HaHar zt\"l, a model of diligence in Torah and of devotion to the renewal of the Jewish people in their land.",
-    "side.contact": "Questions about the auction: Eitam, 050-4260141",
+    "side.contact": "Questions about the auction: Eitam Goelman, director of the yeshiva, 050-4260141",
     "side.amuta": "Tax-deductible in Israel and the US. See the nonprofit's documents",
     "pay.title": "Registration fee",
     "pay.amount": "{fee} for a bid of {amount}",
@@ -277,7 +277,7 @@ const STRINGS = {
     "amuta.s46":
       "Gifts to the nonprofit qualify for an Israeli tax credit under Section 46 of the Income Tax Ordinance. The approval is valid until 31 December 2027.",
     "amuta.us":
-      "Donors in the US can give through the Central Fund of Israel (CFI), a US 501(c)(3) public charity, and receive a US tax-deductible receipt. For details, call Eitam at 050-4260141.",
+      "Donors in the US can give through the Central Fund of Israel (CFI), a US 501(c)(3) public charity, and receive a US tax-deductible receipt. For details, call Eitam Goelman, director of the yeshiva, at 050-4260141.",
     "amuta.guidestarText":
       "The nonprofit's financial reports and activity are public on GuideStar Israel, the Ministry of Justice's registry of nonprofits.",
     "amuta.guidestar": "View on GuideStar Israel",
@@ -292,8 +292,8 @@ const STRINGS = {
     "docs.cfi": "Central Fund of Israel (US)",
     "docs.cfiNote": "501(c)(3), EIN 13-2992985",
     "docs.view": "View",
-    "footer.rosh": "Rosh yeshiva, Rabbi Yair: 052-7985789",
-    "footer.admin": "Administrator, Eitam: 050-4260141",
+    "footer.rosh": "Rabbi Yair, Rosh Yeshiva: 052-7985789",
+    "footer.admin": "Eitam Goelman, Director of the yeshiva: 050-4260141",
     "footer.amuta": "Amutat Bnei Chorin – Neria, registered nonprofit no. 580358281",
     "err.required": "Please fill in every required field.",
     "err.phone": "Please leave a phone number we can use to reach you.",
@@ -305,7 +305,7 @@ const STRINGS = {
     "err.outbid": "A higher bid came in meanwhile. The minimum is now {min}.",
     "err.closed": "The auction has already closed.",
     "err.send": "We could not take you to payment. Please try again in a moment, or call the yeshiva.",
-    "err.notify": "Your bid is in, but the email to the yeshiva did not go through. Please let Eitam know by phone.",
+    "err.notify": "Your bid is in, but the email to the yeshiva did not go through. Please let Eitam Goelman, director of the yeshiva, know at 050-4260141.",
     "err.payment": "The payment was not completed, so the bid was not recorded. You can try again.",
     "err.paidOutbid":
       "A higher bid came in while you were paying, so your bid was not recorded. Your fee is paid, and you can place a new bid without paying again. The minimum is now {min}.",
