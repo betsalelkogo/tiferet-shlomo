@@ -13,7 +13,7 @@ globalThis.AUCTION_CONFIG = {
   registrationFee: 100,
   // שער קבוע לתצוגה באנגלית: כמה שקלים שווה דולר אחד. המכרז עצמו מתנהל בשקלים.
   usdRate: 3.6,
-  endsAt: "2026-12-25T12:00:00+02:00",
+  endsAt: "2027-01-15T12:00:00+02:00",
   mode: "live",
   payment: "cardcom",
   donationReceipt: true,
